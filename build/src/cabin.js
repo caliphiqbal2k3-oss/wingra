@@ -84,9 +84,11 @@ function cabinTopic(i){
   if(T.id==='basics')body=`<div class="card stack--s stack"><h3>Phonetic alphabet</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${PHON.map((p,k)=>`<button class="btn btn--soft btn--s" data-act="cab-phon" data-i="${k}" style="justify-content:flex-start"><strong>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[k]}</strong>&nbsp;${esc(p)}</button>`).join('')}</div></div>
     <div class="card stack--s stack"><h3>How it works</h3><ul class="bullets">${T.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   if(T.langs)body=langsBody();
+  const models=T.models?T.models.map(m=>`<div class="card stack--s stack"><h3>${esc(m.t)}</h3><p class="small muted"><strong>When:</strong> ${esc(m.when)}</p><div class="passage" style="white-space:pre-wrap;font-size:.98rem">${esc(m.text)}</div></div>`).join(''):'';
   if(T.groups)body=T.groups.map((G,g)=>`<div class="card stack--s stack"><h3>${esc(G.h)}</h3>${G.items.map((x,k)=>`<div class="stack--s stack" style="padding:8px 0;border-top:${k?'1px solid var(--line)':'0'}">
       <div class="between" style="align-items:flex-start;gap:10px"><strong>${esc(x[0])}</strong>${/^Not “/.test(x[0])?'':`<button class="iconbtn" data-act="cab-phr" data-g="${g}" data-k="${k}" aria-label="Hear it">${ic('speaker-high')}</button>`}</div>
       <p class="small"><strong>Means:</strong> ${esc(x[1])}</p><p class="small muted"><strong>When:</strong> ${esc(x[2])}</p></div>`).join('')}</div>`).join('');
+  body=models+body;
   return `<div class="stack"><button class="btn btn--ghost btn--s" data-act="cab-back" style="scroll-margin-top:90px" style="width:max-content">${ic('arrow-left')}All Cabin English topics</button>
     <div class="card stack"><h2>${esc(T.t)}</h2><p class="muted">${esc(T.s)}</p>
     <div class="card card--soft stack--s stack"><h3>When to use it</h3>${T.when.map(x=>`<p class="small">${esc(x)}</p>`).join('')}</div></div>

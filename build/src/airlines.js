@@ -135,4 +135,4 @@ ACT['air-open']=el=>{const id=el.dataset.id||null;swap(()=>{U.air.open=id;render
 ACT.doc=el=>{const i=el.dataset.i;S.docs[i]=!S.docs[i];save();el.setAttribute('aria-checked',!!S.docs[i])};
 INP.prof=el=>{S.profile[el.dataset.k]=el.value.replace(/[^\d.]/g,'');save();const l=$('#air-list');if(l)l.innerHTML=AIRLINES.map(airCard).join('')};
 ACT['prof-sex']=el=>{S.profile.sex=el.dataset.v;save();render()};
-LEAVE.airlines=()=>{U.air.open=null};
+LEAVE.airlines=()=>{U.air.open=null;U.air.cv=false};
