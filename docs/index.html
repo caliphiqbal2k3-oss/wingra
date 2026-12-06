@@ -858,6 +858,11 @@ input[type=time].input,input[type=date].input{-webkit-appearance:none;appearance
 .acct__card{width:100%;max-width:400px;text-align:center}
 .acct__card .field{text-align:left}
 .acct__logo{width:88px;height:88px;border-radius:22px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+/* iPhone (Safari 26): a sticky, solid header tells Safari there is a real top bar, so it does not blur the top of the page */
+@media (max-width:899px){
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line,rgba(0,0,0,.08));box-shadow:0 -100px 0 100px var(--bg)}
+}
+.hello__av img{image-rendering:auto;transform:translateZ(0)}
 
 </style>
 </head>
@@ -1160,7 +1165,7 @@ const Account={mode:'in',
 };
 
 /* ---------- running as the Android app (Capacitor)? ---------- */
-const APPV=(v=>v.indexOf('__')===0?'web':v)('2.3.0');
+const APPV=(v=>v.indexOf('__')===0?'web':v)('2.3.1');
 const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const PLUG={};
 function plugin(n){if(!NATIVE)return null;if(PLUG[n]!==undefined)return PLUG[n];const C=window.Capacitor;let p=null;
@@ -1420,6 +1425,7 @@ const Quiz={iv:null,
       ${z.exit?`<div class="card stack"><h3>Leave this test?</h3><p class="muted small">Your answers so far will not be saved.</p><div class="cluster"><button class="btn btn--danger btn--s" data-act="q-leave">Leave</button><button class="btn btn--soft btn--s" data-act="q-stay">Keep going</button></div></div>`:''}
       <div class="qcard"><p class="small muted">${esc(c.title)}</p>
         ${q.pre?`<p class="qpre">${esc(q.pre)}</p>`:''}
+        ${q.audio?`<button class="btn btn--soft btn--s" data-act="q-audio" style="width:max-content">${ic('speaker-high')}${q.audio.first?'Play the announcement':'Play it again'}</button>`:''}
         <h2 class="qtext">${fmtQ(q.q)}</h2>${body}${fb}
         ${z.checked&&c.feedback!=='end'?`<button class="btn btn--block btn--full" data-act="q-next" id="qnext">${z.i+1<n?'Next question':'See my result'}</button>`:''}
       </div></div>`;
@@ -2081,6 +2087,27 @@ const PLACE_READ={title:'An unexpected diversion',text:'Forty minutes after take
  ['Which word could replace “understanding” in the text?',['Confused','Patient and sympathetic','Angry','Surprised'],1,'“Understanding” here means patient and accepting of the situation.'],
  ['What does the text suggest about the crew’s communication?',['It was unclear','It was calm and honest','It was rude','There was none'],1,'They apologised, explained calmly and made a promise about rebooking.']]};
 
+/* ---------- WINGRA: "When to use it" for the original 17 lessons (what situation each grammar point is for) ---------- */
+(function(){const W={
+nouns:['Every sentence you say on board names people and things: passengers, seats, meals, bags. Getting nouns right is the base of clear English.','It matters most with words that have no plural, which come up all the time in the cabin: luggage, information, equipment, advice.','In interviews, small mistakes like “informations” or “luggages” are the first thing recruiters notice.'],
+pronouns:['Use pronouns so you do not repeat names: “The captain spoke to me. He was very kind.”','You need the right form when you tell stories in an interview and when you talk about passengers: “I helped her with her bag.”','Possessives (my, your, mine) are used every day when checking seats and belongings: “Is this bag yours?”'],
+be:['“To be” (am, is, are, was, were) describes people, places and situations. You use it in almost every sentence about yourself.','In your interview introduction: “I am 22. I am from Pakistan. I was a sales assistant.”','On board for information and announcements: “The lavatories are at the back.” “We are now 30 minutes from landing.”'],
+presimple:['Use the present simple for facts, habits and routines: things that are generally true.','In interviews, when you describe yourself and your job: “I work in a hotel. I speak four languages. I enjoy meeting people.”','On board for timetables and rules: “The flight leaves at 14:20.” “Smoking is not allowed.”'],
+articles:['Use a/an the first time you mention something and the when both people know which one: “I found a phone. The phone was under seat 12A.”','You need articles in almost every sentence, so mistakes are very noticeable in interviews and written tests.','Airline names, cities and countries usually take no article; seas and some countries do: “the UAE”, “the Red Sea”.'],
+preps:['Prepositions show time and place: in, on, at, under, next to. You use them every time you give directions or times.','On board: “Your bag is in the overhead locker.” “The exit is at the back.” “Boarding starts at 9:15.”','In interviews: “I worked at a hotel in Dubai for two years.”'],
+adjadv:['Adjectives describe people and things (a calm passenger); adverbs describe how something is done (she spoke calmly).','Use them to make interview answers vivid: “I handled the situation calmly and professionally.”','They also help you describe a problem clearly in a report: “The passenger was very upset and spoke loudly.”'],
+precont:['Use the present continuous for actions happening now or around now.','On board and in announcements: “We are now beginning our descent.” “The crew are coming through the cabin.”','In interviews for current situations: “I am currently studying economics and working part-time.”'],
+past:['Use the past simple for finished actions at a known time. It is the main tense for telling stories.','Most interview questions are about the past: “Tell us about a time you helped a customer.” Answer with the past simple: “I listened, I apologised and I offered a solution.”','Also in reports: “At 10:00 the passenger asked for water.”'],
+future:['Use will for promises, offers and quick decisions; going to for plans; the present continuous for arrangements.','On board, offers and promises: “I’ll bring you a blanket right away.” Announcements: “We will be landing in 20 minutes.”','In interviews about your plans: “I’m going to apply to three airlines next year.”'],
+modals:['Modal verbs (can, could, may, must, should) show ability, permission, rules and advice.','They make you sound polite on board: “May I see your boarding pass?” “Could you please fasten your seat belt?”','Use must and must not for safety rules: “Seat belts must be fastened.” “You must not smoke on board.”'],
+perfect:['Use the present perfect for experience and for actions that connect the past to now: “I have worked with international customers.”','It is very common in interviews: “Have you ever dealt with an angry customer?” “Yes, I have.”','On board: “Have you finished with your tray?” “The seat belt sign has been switched on.”'],
+compare:['Use comparatives and superlatives to compare two or more things: bigger, the biggest, more comfortable.','In interviews: “Working in a team is more enjoyable than working alone.” “My biggest strength is patience.”','On board when helping passengers choose: “The fish is lighter than the beef.”'],
+cond:['Use conditionals to talk about what happens if something else happens: real situations, possible situations and imagined ones.','Very common in safety and service: “If the cabin pressure drops, oxygen masks will fall.” “If you need anything, please press the call button.”','In interviews for hypothetical questions: “What would you do if a passenger refused to sit down?” “If that happened, I would…”'],
+passive:['Use the passive when the action is more important than who did it, or when you do not know who did it.','Very common in announcements and rules: “Smoking is not permitted.” “Meals will be served shortly.” “Your bag has been found.”','Also in reports: “The passenger was given oxygen.”'],
+indirect:['Use polite indirect questions when you ask strangers for something: “Could you tell me where gate 12 is?” sounds softer than “Where is gate 12?”','Use reported speech when you tell someone what another person said: “The passenger said he felt sick.”','Both are essential on board: polite questions with passengers, reported speech with your senior crew.'],
+mistakes:['These are the mistakes recruiters hear most from candidates in interviews and group tasks.','Use this lesson before an assessment day as a final check of your spoken and written English.','Fixing just these few errors makes your English sound noticeably more professional.']
+};GRAMMAR.forEach(L=>{if(!L.when&&W[L.id])L.when=W[L.id]})})();
+
 /* ---------- reading paragraphs: 14 situations, each rebuilt with new names, places and numbers every time ---------- */
 const PEOPLE=[['Sara','f'],['Omar','m'],['Layla','f'],['Daniel','m'],['Aisha','f'],['Karim','m'],['Maria','f'],['Yusuf','m'],['Hana','f'],['Bilal','m'],['Nadia','f'],['Rashid','m'],['Mina','f'],['Tariq','m'],['Elena','f'],['Sami','m']];
 const PR={f:{s:'she',o:'her',p:'her',S:'She',P:'Her'},m:{s:'he',o:'him',p:'his',S:'He',P:'His'}};
@@ -2345,7 +2372,7 @@ VIEWS.english=()=>{
     </div>
     <div class="note">${ic('info')}<span>Every test is new: fresh questions, new order, new paragraph. Marks go straight into Results.</span></div>`;
   }else{
-    body=`${S.place?`<div class="cluster">${['grammar','vocab','reading'].map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
+    body=`${S.place?`<div class="cluster">${['grammar','vocab','reading','listening'].filter(k=>S.place.levels[k]!=null).map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading',listening:'Listening'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
       return `<button class="row${b>=PASS?' done':''}" data-act="eng-lesson" data-i="${i}"><span class="row__ic num" style="font-weight:700">${b>=PASS?ic('check'):i+1}</span>
         <span class="grow"><span class="row__t">${esc(L.t)}</span><span class="row__s" style="display:block">${esc(L.s)}</span></span>
         <span class="row__end">${isCur?'<span class="chip chip--lime" style="height:26px;font-size:12.5px">Now</span>':''}${(S.gram.placed||{})[L.id]&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Placed</span>':''}${L.adv&&!isCur&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Adv</span>':''}${bestChip(b)}${ic('caret-right')}</span></button>`}).join('')}</div>
@@ -2404,7 +2431,7 @@ const levelOf=p=>p>=90?3:p>=75?2:p>=50?1:0;
 function placeCard(){
   if(S.place||U.eng.placeHide)return '';
   return `<div class="card card--lime stack--s stack"><div class="between"><h3>Find your level</h3>${pi('exam','big')}</div>
-    <p class="small">A 15-minute placement test: grammar, cabin crew words and reading. WINGRA then skips what you already know and starts you at the right lesson. It does not count in your Results.</p>
+    <p class="small">A 20-minute placement test: grammar, cabin crew words, reading and listening (turn your silent switch off). WINGRA then skips what you already know and starts you at the right lesson. It does not count in your Results.</p>
     <div class="cluster"><button class="btn btn--s" data-act="place-start">${ic('play')}Start the placement test</button><button class="btn btn--soft btn--s" data-act="place-later">Later</button></div></div>`;
 }
 function placeQuestions(){
@@ -2414,6 +2441,8 @@ function placeQuestions(){
   const step=Math.floor(VOCAB.length/15);
   for(let k=0;k<15;k++){const w=VOCAB[Math.min(VOCAB.length-1,k*step+r.int(0,step-1))],wr=r.sample(VOCAB.filter(x=>x!==w),5).map(x=>x[1]);
     qs.push(Object.assign(mc(r,`What does “${w[0]}” mean?`,w[1],wr,`${w[0]}: ${w[1]}. Example: ${w[2]}`),{part:'vocab',pre:'Cabin crew words'}))}
+  [.9,1,1.15].forEach((rate,k)=>{const cl=r.pick(CLIPS)(r),cq=r.shuffle(cl.qs.slice()).slice(0,3);
+    cq.forEach((q,j)=>qs.push(Object.assign({},q,{part:'lis',pre:'Listening '+(k+1)+' of 3'+(k?' · a little faster':''),audio:{lines:cl.lines,rate,first:j===0}})))});
   const p=PASSAGES[r.int(0,PASSAGES.length-1)](r);
   p.qs.forEach(q=>qs.push(Object.assign({},q,{part:'read1',pre:p.text})));
   PLACE_READ.qs.forEach(q=>qs.push(Object.assign(shuffleQ(gq(q),r),{part:'read2',pre:PLACE_READ.text})));
@@ -2428,17 +2457,21 @@ function placeDone(res){
   const gl=passed===0?0:passed<=2?1:passed<=4?2:3,vl=levelOf(pct(by('vocab'))),rd=by('read1').concat(by('read2')),rc=rd.filter(i=>i.ok).length,
     rl=rc>=9?3:rc>=7?2:rc>=5?1:0;
   S.place={t:Date.now(),levels:{grammar:gl,vocab:vl,reading:rl},start:startIdx,scores:{grammar:pct(by('grammar')),vocab:pct(by('vocab')),reading:pct(rd)}};
-  if(gl>=2&&rl>=2){S.set.rate=1;S.set.readalong=false}
+  const lc=by('lis').filter(i=>i.ok).length,ll=lc>=8?3:lc>=6?2:lc>=4?1:0;S.place.levels.listening=ll;S.place.scores.listening=pct(by('lis'));
+  if(ll>=2){S.set.rate=ll>=3?1.1:1;S.set.readalong=false}else{S.set.rate=.9}
   U.eng.lesson=null;save();
   const row=(n,l,p)=>`<div class="between"><span>${n}</span><span class="cluster"><span class="small muted num">${p}%</span><span class="chip chip--${l>=2?'lime':'soft'}" style="height:26px;font-size:12.5px">${LEVELS[l]}</span></span></div>`;
   return `<div class="card stack"><h3>Your levels</h3>
-    ${row('Grammar',gl,S.place.scores.grammar)}${row('Cabin crew words',vl,S.place.scores.vocab)}${row('Reading',rl,S.place.scores.reading)}
+    ${row('Grammar',gl,S.place.scores.grammar)}${row('Cabin crew words',vl,S.place.scores.vocab)}${row('Reading',rl,S.place.scores.reading)}${row('Listening',ll,S.place.scores.listening)}
     <p class="small">You start the grammar course at <strong>${esc(GRAMMAR[S.gram.cur].t)}</strong> (lesson ${S.gram.cur+1} of ${GRAMMAR.length}).${startIdx>0?` Lessons 1 to ${startIdx} are marked “Placed”: open them any time to review.`:''}</p>
-    ${gl>=2&&rl>=2?'<p class="small muted">Listening now plays at normal speed with the read-along text off.</p>':''}
+    <p class="small muted">${ll>=3?'Listening now plays slightly faster than normal, with the read-along text off.':ll>=2?'Listening now plays at normal speed with the read-along text off.':'Listening plays a little slower to start, with the read-along available.'}</p>
     <p class="small muted">This test does not count in Results. You can retake it from Settings.</p></div>`;
 }
 ACT['place-start']=()=>{Voice.stop();Quiz.start({title:'Placement test',questions:placeQuestions(),onDone:res=>placeDone(res)})};
 ACT['place-later']=()=>{U.eng.placeHide=true;render()};
+
+ACT['q-audio']=()=>{const z=U.quiz;if(!z)return;const q=z.cfg.questions[z.i];if(!q||!q.audio)return;Voice.stop();
+  Voice.speak(q.audio.lines.map(l=>({t:l.t,v:l.v||0})),{rate:q.audio.rate}).then(ok=>{if(!ok)toast('No sound? Turn off your silent switch and try again.')})};
 
 /* ---------- C. Listening: short voice notes, rebuilt with new details every time, then questions on what was said ---------- */
 const SURN=['Hassan','Malik','Fernandez','Petrov','Rahman','Okafor','Silva','Nasser','Khalid','Jensen'];
@@ -3649,8 +3682,8 @@ function settingsHTML(){
 VIEWS.settings=()=>settingsHTML();
 ACT.settings=()=>{if(U.route==='settings'){render()}else go('settings')};
 INP['set-photo']=el=>{const f=el.files&&el.files[0];el.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,220,220);URL.revokeObjectURL(u);
-    S.photo=c.toDataURL('image/jpeg',.82);save();render();toast('Photo updated')};im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo could not be opened.')};im.src=u};
+  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');const P=Math.min(480,s);c.width=c.height=P;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,P,P);URL.revokeObjectURL(u);
+    S.photo=c.toDataURL('image/jpeg',.9);save();render();toast('Photo updated')};im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo could not be opened.')};im.src=u};
 INP['set-name']=el=>{S.name=el.value.trim().slice(0,30);save()};
 ACT['set-theme']=el=>{S.set.theme=el.dataset.v;save();applyTheme();ACT.settings()};
 INP['set-rem']=el=>{if(/^\d\d:\d\d$/.test(el.value)){S.set.remind=el.value;S.lastNotif='';save();checkReminder();Notif.sync();if(S.set.push)Push.prefs()}};

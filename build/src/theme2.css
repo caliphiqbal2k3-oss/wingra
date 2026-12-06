@@ -415,3 +415,8 @@ input[type=time].input,input[type=date].input{-webkit-appearance:none;appearance
 .acct__card{width:100%;max-width:400px;text-align:center}
 .acct__card .field{text-align:left}
 .acct__logo{width:88px;height:88px;border-radius:22px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+/* iPhone (Safari 26): a sticky, solid header tells Safari there is a real top bar, so it does not blur the top of the page */
+@media (max-width:899px){
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line,rgba(0,0,0,.08));box-shadow:0 -100px 0 100px var(--bg)}
+}
+.hello__av img{image-rendering:auto;transform:translateZ(0)}

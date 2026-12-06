@@ -522,6 +522,7 @@ const Quiz={iv:null,
       ${z.exit?`<div class="card stack"><h3>Leave this test?</h3><p class="muted small">Your answers so far will not be saved.</p><div class="cluster"><button class="btn btn--danger btn--s" data-act="q-leave">Leave</button><button class="btn btn--soft btn--s" data-act="q-stay">Keep going</button></div></div>`:''}
       <div class="qcard"><p class="small muted">${esc(c.title)}</p>
         ${q.pre?`<p class="qpre">${esc(q.pre)}</p>`:''}
+        ${q.audio?`<button class="btn btn--soft btn--s" data-act="q-audio" style="width:max-content">${ic('speaker-high')}${q.audio.first?'Play the announcement':'Play it again'}</button>`:''}
         <h2 class="qtext">${fmtQ(q.q)}</h2>${body}${fb}
         ${z.checked&&c.feedback!=='end'?`<button class="btn btn--block btn--full" data-act="q-next" id="qnext">${z.i+1<n?'Next question':'See my result'}</button>`:''}
       </div></div>`;

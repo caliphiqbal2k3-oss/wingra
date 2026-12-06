@@ -128,7 +128,7 @@ VIEWS.english=()=>{
     </div>
     <div class="note">${ic('info')}<span>Every test is new: fresh questions, new order, new paragraph. Marks go straight into Results.</span></div>`;
   }else{
-    body=`${S.place?`<div class="cluster">${['grammar','vocab','reading'].map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
+    body=`${S.place?`<div class="cluster">${['grammar','vocab','reading','listening'].filter(k=>S.place.levels[k]!=null).map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading',listening:'Listening'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
       return `<button class="row${b>=PASS?' done':''}" data-act="eng-lesson" data-i="${i}"><span class="row__ic num" style="font-weight:700">${b>=PASS?ic('check'):i+1}</span>
         <span class="grow"><span class="row__t">${esc(L.t)}</span><span class="row__s" style="display:block">${esc(L.s)}</span></span>
         <span class="row__end">${isCur?'<span class="chip chip--lime" style="height:26px;font-size:12.5px">Now</span>':''}${(S.gram.placed||{})[L.id]&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Placed</span>':''}${L.adv&&!isCur&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Adv</span>':''}${bestChip(b)}${ic('caret-right')}</span></button>`}).join('')}</div>
@@ -187,7 +187,7 @@ const levelOf=p=>p>=90?3:p>=75?2:p>=50?1:0;
 function placeCard(){
   if(S.place||U.eng.placeHide)return '';
   return `<div class="card card--lime stack--s stack"><div class="between"><h3>Find your level</h3>${pi('exam','big')}</div>
-    <p class="small">A 15-minute placement test: grammar, cabin crew words and reading. WINGRA then skips what you already know and starts you at the right lesson. It does not count in your Results.</p>
+    <p class="small">A 20-minute placement test: grammar, cabin crew words, reading and listening (turn your silent switch off). WINGRA then skips what you already know and starts you at the right lesson. It does not count in your Results.</p>
     <div class="cluster"><button class="btn btn--s" data-act="place-start">${ic('play')}Start the placement test</button><button class="btn btn--soft btn--s" data-act="place-later">Later</button></div></div>`;
 }
 function placeQuestions(){
@@ -197,6 +197,8 @@ function placeQuestions(){
   const step=Math.floor(VOCAB.length/15);
   for(let k=0;k<15;k++){const w=VOCAB[Math.min(VOCAB.length-1,k*step+r.int(0,step-1))],wr=r.sample(VOCAB.filter(x=>x!==w),5).map(x=>x[1]);
     qs.push(Object.assign(mc(r,`What does “${w[0]}” mean?`,w[1],wr,`${w[0]}: ${w[1]}. Example: ${w[2]}`),{part:'vocab',pre:'Cabin crew words'}))}
+  [.9,1,1.15].forEach((rate,k)=>{const cl=r.pick(CLIPS)(r),cq=r.shuffle(cl.qs.slice()).slice(0,3);
+    cq.forEach((q,j)=>qs.push(Object.assign({},q,{part:'lis',pre:'Listening '+(k+1)+' of 3'+(k?' · a little faster':''),audio:{lines:cl.lines,rate,first:j===0}})))});
   const p=PASSAGES[r.int(0,PASSAGES.length-1)](r);
   p.qs.forEach(q=>qs.push(Object.assign({},q,{part:'read1',pre:p.text})));
   PLACE_READ.qs.forEach(q=>qs.push(Object.assign(shuffleQ(gq(q),r),{part:'read2',pre:PLACE_READ.text})));
@@ -211,14 +213,18 @@ function placeDone(res){
   const gl=passed===0?0:passed<=2?1:passed<=4?2:3,vl=levelOf(pct(by('vocab'))),rd=by('read1').concat(by('read2')),rc=rd.filter(i=>i.ok).length,
     rl=rc>=9?3:rc>=7?2:rc>=5?1:0;
   S.place={t:Date.now(),levels:{grammar:gl,vocab:vl,reading:rl},start:startIdx,scores:{grammar:pct(by('grammar')),vocab:pct(by('vocab')),reading:pct(rd)}};
-  if(gl>=2&&rl>=2){S.set.rate=1;S.set.readalong=false}
+  const lc=by('lis').filter(i=>i.ok).length,ll=lc>=8?3:lc>=6?2:lc>=4?1:0;S.place.levels.listening=ll;S.place.scores.listening=pct(by('lis'));
+  if(ll>=2){S.set.rate=ll>=3?1.1:1;S.set.readalong=false}else{S.set.rate=.9}
   U.eng.lesson=null;save();
   const row=(n,l,p)=>`<div class="between"><span>${n}</span><span class="cluster"><span class="small muted num">${p}%</span><span class="chip chip--${l>=2?'lime':'soft'}" style="height:26px;font-size:12.5px">${LEVELS[l]}</span></span></div>`;
   return `<div class="card stack"><h3>Your levels</h3>
-    ${row('Grammar',gl,S.place.scores.grammar)}${row('Cabin crew words',vl,S.place.scores.vocab)}${row('Reading',rl,S.place.scores.reading)}
+    ${row('Grammar',gl,S.place.scores.grammar)}${row('Cabin crew words',vl,S.place.scores.vocab)}${row('Reading',rl,S.place.scores.reading)}${row('Listening',ll,S.place.scores.listening)}
     <p class="small">You start the grammar course at <strong>${esc(GRAMMAR[S.gram.cur].t)}</strong> (lesson ${S.gram.cur+1} of ${GRAMMAR.length}).${startIdx>0?` Lessons 1 to ${startIdx} are marked “Placed”: open them any time to review.`:''}</p>
-    ${gl>=2&&rl>=2?'<p class="small muted">Listening now plays at normal speed with the read-along text off.</p>':''}
+    <p class="small muted">${ll>=3?'Listening now plays slightly faster than normal, with the read-along text off.':ll>=2?'Listening now plays at normal speed with the read-along text off.':'Listening plays a little slower to start, with the read-along available.'}</p>
     <p class="small muted">This test does not count in Results. You can retake it from Settings.</p></div>`;
 }
 ACT['place-start']=()=>{Voice.stop();Quiz.start({title:'Placement test',questions:placeQuestions(),onDone:res=>placeDone(res)})};
 ACT['place-later']=()=>{U.eng.placeHide=true;render()};
+
+ACT['q-audio']=()=>{const z=U.quiz;if(!z)return;const q=z.cfg.questions[z.i];if(!q||!q.audio)return;Voice.stop();
+  Voice.speak(q.audio.lines.map(l=>({t:l.t,v:l.v||0})),{rate:q.audio.rate}).then(ok=>{if(!ok)toast('No sound? Turn off your silent switch and try again.')})};

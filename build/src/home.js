@@ -254,8 +254,8 @@ function settingsHTML(){
 VIEWS.settings=()=>settingsHTML();
 ACT.settings=()=>{if(U.route==='settings'){render()}else go('settings')};
 INP['set-photo']=el=>{const f=el.files&&el.files[0];el.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,220,220);URL.revokeObjectURL(u);
-    S.photo=c.toDataURL('image/jpeg',.82);save();render();toast('Photo updated')};im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo could not be opened.')};im.src=u};
+  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');const P=Math.min(480,s);c.width=c.height=P;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,P,P);URL.revokeObjectURL(u);
+    S.photo=c.toDataURL('image/jpeg',.9);save();render();toast('Photo updated')};im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo could not be opened.')};im.src=u};
 INP['set-name']=el=>{S.name=el.value.trim().slice(0,30);save()};
 ACT['set-theme']=el=>{S.set.theme=el.dataset.v;save();applyTheme();ACT.settings()};
 INP['set-rem']=el=>{if(/^\d\d:\d\d$/.test(el.value)){S.set.remind=el.value;S.lastNotif='';save();checkReminder();Notif.sync();if(S.set.push)Push.prefs()}};
