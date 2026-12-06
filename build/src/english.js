@@ -141,7 +141,7 @@ ACT['read-say']=async el=>{
   el.dataset.on='1';el.innerHTML=ic('stop-f')+'Stop';
   const ok=await Voice.speak([{t:curPassage().text}],{rate:Math.min(S.set.rate,.95)});
   const b=$('#read-say');if(b){delete b.dataset.on;b.innerHTML=ic('speaker-high')+'Listen'}
-  if(!ok&&!Voice.can)toast('This browser has no English voice. Open ACC in Chrome or Safari to listen.');
+  if(!ok&&!Voice.can)toast('This browser has no English voice. Open WINGRA in Chrome or Safari to listen.');
 };
 ACT['read-test']=()=>{const p=curPassage(),hide=S.set.hide;Voice.stop();
   Quiz.start({sec:'reading',title:'Reading test · '+p.title,questions:p.qs.map(q=>hide?q:Object.assign({},q,{pre:p.text})),meta:{k:p.ai?'ai':'gen'},again:'read-new',againLabel:'Read a new paragraph'})};

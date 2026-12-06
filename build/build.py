@@ -14,8 +14,8 @@ html=f'''<!DOCTYPE html>
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ACC">
-<title>ACC Cabin Crew Prep</title>
+<meta name="apple-mobile-web-app-title" content="WINGRA">
+<title>WINGRA · Earn your wings</title>
 <link rel="icon" href="{icon}">
 <style>
 {css}

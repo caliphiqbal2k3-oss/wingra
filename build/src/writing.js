@@ -66,7 +66,7 @@ const WTIPS=`<ul class="bullets">
   <li>Tap the screen to focus, then check the photo is sharp before you send it. One photo per page, up to 3 pages.</li>
   <li>Don’t fix mistakes with the AI in mind. Write the way you would in the real test, then learn from the marking.</li></ul>`;
 const KEYCARD=()=>AI.on?'':`<div class="card stack--s stack"><div class="between"><h3>Turn on AI marking</h3>${ic('sparkle')}</div>
-  <p class="small muted">${NATIVE?'AI reads your handwriting and marks every mistake. It needs a free key from Google, which takes about two minutes to get.':'AI marking works in the ACC app with a free Google key, or when ACC is opened inside Claude.'}</p>
+  <p class="small muted">${NATIVE?'AI reads your handwriting and marks every mistake. It needs a free key from Google, which takes about two minutes to get.':'AI marking works in the WINGRA app with a free Google key, or when WINGRA is opened inside Claude.'}</p>
   ${NATIVE||!hasClaude()?`<button class="btn btn--s" data-act="settings-ai">${ic('setting')}Add my free AI key</button>`:''}</div>`;
 VIEWS.writing=()=>{
   const m=U.wri.mode,q=curW(),L=WLVL[q.lvl],list=S.wri||[];let body;

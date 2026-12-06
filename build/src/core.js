@@ -1,5 +1,5 @@
 'use strict';
-/* ACC · cabin crew prep. One self-contained file: no network, no build step.
+/* WINGRA · cabin crew prep. One self-contained file: no network, no build step.
    Progress lives in localStorage, videos in IndexedDB. When the page is opened inside Claude,
    optional extras switch on by themselves (AI content and coaching, Claude voice, account sync). */
 
@@ -302,7 +302,7 @@ function renderChrome(){
   const LEARNR=['english','listening','numbers'];
   $('#nav-bottom').innerHTML=bottom.map(n=>{const on=U.route===n[0]||(n[0]==='english'&&LEARN.indexOf(U.route)>=0);
     return `<a href="#${n[0]}" data-act="go" data-r="${n[0]}" class="${on?'on':''}" aria-label="${n[1]}"${on?' aria-current="page"':''}><span class="nav__i">${pi(n[2])}</span><span class="nav__l">${n[1]}</span>${n[0]==='video'?dot:''}</a>`}).join('');
-  $('#nav-side').innerHTML=`<a class="logo" href="#today" data-act="go" data-r="today"><img class="logo__mark" src="${LOGO}" alt="" style="border-radius:12px"><span><span class="logo__t">ACC</span><span class="logo__s">Cabin crew prep</span></span></a>`+
+  $('#nav-side').innerHTML=`<a class="logo" href="#today" data-act="go" data-r="today"><img class="logo__mark" src="${LOGO}" alt="" style="border-radius:12px"><span><span class="logo__t">WINGRA</span><span class="logo__s">Cabin crew prep</span></span></a>`+
     NAV.map(n=>{const on=U.route===n[0];return `<a class="item${on?' on':''}" href="#${n[0]}" data-act="go" data-r="${n[0]}"${on?' aria-current="page"':''}><span class="nav__i">${pi(n[2])}</span>${n[1]}${n[0]==='video'?dot:''}</a>`}).join('')+
     `<span class="spacer"></span><div class="cluster" style="padding:0 6px"><span class="chip num">${pi('day')}Day ${dayNo()}</span><span class="chip num">${pi('streak',st?'':'is-off')}${st}</span></div>
 `;

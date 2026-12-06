@@ -64,11 +64,11 @@ VIEWS.today=()=>{
         ${next?`<button class="glassbtn" data-act="${next.act}">Start ${esc(next.short||'')}</button>`:`<button class="glassbtn" data-act="go" data-r="results">See my results</button>`}
       </div>
     </section>
-    ${NATIVE&&Notif.on&&!S.set.notify&&!S.set.askedN?`<div class="card stack--s stack"><div class="between"><h3>Get a daily reminder</h3>${pi('bell','big')}</div><p class="small muted">ACC will remind you at ${esc(S.set.remind)} on days you have not recorded your video yet.</p><div class="cluster"><button class="btn btn--s" data-act="notif-on">Turn on reminders</button><button class="btn btn--soft btn--s" data-act="notif-no">Not now</button></div></div>`:''}
+    ${NATIVE&&Notif.on&&!S.set.notify&&!S.set.askedN?`<div class="card stack--s stack"><div class="between"><h3>Get a daily reminder</h3>${pi('bell','big')}</div><p class="small muted">WINGRA will remind you at ${esc(S.set.remind)} on days you have not recorded your video yet.</p><div class="cluster"><button class="btn btn--s" data-act="notif-on">Turn on reminders</button><button class="btn btn--soft btn--s" data-act="notif-no">Not now</button></div></div>`:''}
     ${due?`<div class="banner">${pi('rec','big')}<div class="grow"><strong>${pastReminder()?'Your video is still waiting':'Today’s video question'}</strong>
       <p class="small" style="opacity:.82;margin-top:2px">${esc(VQ[todayQi()].q)}</p></div><button class="roundbtn" data-act="t-vid" aria-label="Record now">${ic('arrow-right')}</button></div>`:''}
-    <div class="card card--lime between install-only"><div><h3>Install ACC as an app</h3><p class="small">Own icon, full screen, works offline.</p></div><button class="btn btn--s" data-act="pwa-install">${ic('device-mobile')}Install</button></div>
-    <div class="card card--lime stack--s stack ios-only"><h3>Add ACC to your Home Screen</h3><p class="small">In Safari, tap the Share button, then “Add to Home Screen”. ACC then opens full screen like an app.</p></div>
+    <div class="card card--lime between install-only"><div><h3>Install WINGRA as an app</h3><p class="small">Own icon, full screen, works offline.</p></div><button class="btn btn--s" data-act="pwa-install">${ic('device-mobile')}Install</button></div>
+    <div class="card card--lime stack--s stack ios-only"><h3>Add WINGRA to your Home Screen</h3><p class="small">In Safari, tap the Share button, then “Add to Home Screen”. WINGRA then opens full screen like an app.</p></div>
     <div class="sect-h"><h2>Today’s plan</h2><span class="small muted">${dfmt(dkey(),{weekday:'long',day:'numeric',month:'long'})}</span></div>
     <div class="plan">${T.map(t=>`<button class="plan__row${t.done?' done':''}" data-act="${t.act}"><span class="plan__ic">${t.done?ic('check'):pi(t.ic)}</span>
       <span class="grow"><span class="row__t">${esc(t.t)}</span><span class="row__s" style="display:block">${esc(t.s)}</span></span><span class="roundbtn roundbtn--s">${ic('arrow-right')}</span></button>`).join('')}</div>
@@ -85,7 +85,7 @@ const Welcome={el:null,url:null,
     const first=!S.set.welcome,day=dayNo(),reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const w=this.el=document.createElement('div');w.className='welcome';w.setAttribute('role','dialog');w.setAttribute('aria-label','Welcome');
     w.innerHTML=`<video class="welcome__v" muted playsinline loop ${reduce?'':'autoplay'} poster="${WELCOME_POSTER}"></video><div class="welcome__shade"></div>
-      <div class="welcome__top"><span class="welcome__brand"><img class="welcome__logo" src="${LOGO}" alt="">ACC</span><span class="glass num">Day ${day}</span></div>
+      <div class="welcome__top"><span class="welcome__brand"><img class="welcome__logo" src="${LOGO}" alt="">WINGRA</span><span class="glass num">Day ${day}</span></div>
       <div class="welcome__in"><p class="welcome__k">${first?'Welcome aboard':'Welcome back'+(S.name?', '+esc(S.name):'')}</p>
         <h1 class="welcome__t">${first?'Your cabin crew journey starts here':'Ready for<br>Day '+day+'?'}</h1>
         <p class="welcome__s">English, listening, maths and interview practice for Emirates, Etihad, flydubai and Air Arabia.</p>
@@ -235,8 +235,8 @@ function settingsHTML(){
     </div>
     <div class="field"><span class="label">Look</span>${seg([['auto','Auto','device-mobile'],['light','Light','sun'],['dark','Dark','moon']],S.set.theme,'set-theme')}</div>
     <div class="field"><label for="s-rem">Daily video reminder</label><input id="s-rem" type="time" class="input" data-change="set-rem" value="${esc(S.set.remind)}">
-      <span class="small muted">After this time, ACC shows a reminder on the Today screen until you record.</span></div>
-    ${NATIVE?'':'<p class="small muted">Phone notifications are coming in a later update. Until then, the Today screen reminds you after this time.</p>'}${!NATIVE?'':`<button class="switch" role="switch" aria-checked="${!!(S.set.notify&&perm==='granted')}" data-act="set-notify"><span><strong>Alert on this device</strong><br><span class="small muted">${NATIVE?'A phone notification at your reminder time on days you have not recorded yet.':canN?'Works while ACC is open in a browser tab.':'This view cannot show alerts. The Today screen still reminds you.'}</span></span><i></i></button>`}
+      <span class="small muted">After this time, WINGRA shows a reminder on the Today screen until you record.</span></div>
+    ${NATIVE?'':'<p class="small muted">Phone notifications are coming in a later update. Until then, the Today screen reminds you after this time.</p>'}${!NATIVE?'':`<button class="switch" role="switch" aria-checked="${!!(S.set.notify&&perm==='granted')}" data-act="set-notify"><span><strong>Alert on this device</strong><br><span class="small muted">${NATIVE?'A phone notification at your reminder time on days you have not recorded yet.':canN?'Works while WINGRA is open in a browser tab.':'This view cannot show alerts. The Today screen still reminds you.'}</span></span><i></i></button>`}
     ${voices.length?`<div class="field"><label for="s-voice">Voice for listening</label><select id="s-voice" class="input" data-change="set-voice"><option value="">A new voice every time</option>${voices.slice(0,24).map(v=>`<option value="${esc(v.name)}"${S.set.voice===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>`:''}
     <button class="btn btn--soft" data-act="voice-test">${ic('speaker-high')}Test the voice</button>
     <div class="card stack"><div><h3>Your progress</h3><p class="small muted">Saved in this browser on this device<span class="cloud-only">, and in your Claude account</span>. Videos stay on this device only.</p></div>
@@ -245,7 +245,7 @@ function settingsHTML(){
     <div class="card stack--s stack"><div class="between"><h3>App version</h3><span class="chip chip--soft num">${APPV}</span></div>
       <p class="small muted">Loads the newest version. Your progress, videos and key stay.</p>
       <button class="btn btn--soft btn--s" data-act="app-update">${ic('arrow-counter-clockwise')}Check for update</button></div>
-    <p class="small muted">ACC is practice material built from what airlines publish and what candidates report. It is not an official airline test. Airline facts were checked on ${CHECKED}.</p></div>`;
+    <p class="small muted">WINGRA is practice material built from what airlines publish and what candidates report. It is not an official airline test. Airline facts were checked on ${CHECKED}.</p></div>`;
 }
 VIEWS.settings=()=>settingsHTML();
 ACT.settings=()=>{if(U.route==='settings'){render()}else go('settings')};
@@ -264,9 +264,9 @@ ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;o.innerHTML=`<p cla
   catch(e){o.innerHTML=`<div class="note note--bad">${ic('warning')}<span>${esc(AI.msg(e))}</span></div>`}};
 ACT['key-del']=()=>{AI.setKey('');ACT.settings();toast('Key removed')};
 ACT['set-aivoice']=el=>{S.set.aivoice=S.set.aivoice===false;save();el.setAttribute('aria-checked',String(S.set.aivoice!==false))};
-ACT['voice-test']=()=>{Voice.next();Voice.speak([{t:'Ladies and gentlemen, welcome on board. This is your cabin crew speaking.'}]).then(ok=>{if(!ok)toast(Voice.can?'':'This browser cannot play a voice here. Open ACC in Chrome or Safari.')})};
+ACT['voice-test']=()=>{Voice.next();Voice.speak([{t:'Ladies and gentlemen, welcome on board. This is your cabin crew speaking.'}]).then(ok=>{if(!ok)toast(Voice.can?'':'This browser cannot play a voice here. Open WINGRA in Chrome or Safari.')})};
 ACT['set-notify']=async el=>{
-  if(NATIVE){if(S.set.notify){S.set.notify=false;save();Notif.sync();el.setAttribute('aria-checked','false');return}const ok=await Notif.enable();el.setAttribute('aria-checked',String(ok));toast(ok?'Daily reminder is on':'Notifications are blocked. Allow them for ACC in your phone settings.');return}
+  if(NATIVE){if(S.set.notify){S.set.notify=false;save();Notif.sync();el.setAttribute('aria-checked','false');return}const ok=await Notif.enable();el.setAttribute('aria-checked',String(ok));toast(ok?'Daily reminder is on':'Notifications are blocked. Allow them for WINGRA in your phone settings.');return}
   if(!('Notification' in window)){toast('This view cannot show alerts. The Today screen still reminds you.');return}
   if(S.set.notify&&Notification.permission==='granted'){S.set.notify=false;save();el.setAttribute('aria-checked','false');return}
   let p='denied';try{p=await Notification.requestPermission()}catch(e){}
@@ -278,7 +278,7 @@ ACT.backup=async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.wri
 ACT['restore-open']=()=>{$('#restore').innerHTML=`<div class="field"><label for="rs">Paste your backup text</label><textarea id="rs" class="input" placeholder="Paste here"></textarea></div><button class="btn btn--s" style="margin-top:8px" data-act="restore-do">Restore</button>`};
 ACT['restore-do']=()=>{try{const r=JSON.parse($('#rs').value);if(!r||r.v!==1||!Array.isArray(r.att))throw 0;const d=defState();
     S=Object.assign(d,r,{set:Object.assign(d.set,r.set||{}),profile:Object.assign(d.profile,r.profile||{}),gram:Object.assign(d.gram,r.gram||{}),num:Object.assign(d.num,r.num||{}),lis:Object.assign(d.lis,r.lis||{})});
-    save();applyTheme();closeSheet();render();toast('Backup restored')}catch(e){toast('That text is not an ACC backup. Paste the whole backup.')}};
+    save();applyTheme();closeSheet();render();toast('Backup restored')}catch(e){toast('That text is not an WINGRA backup. Paste the whole backup.')}};
 ACT['reset-ask']=()=>{$('#reset').innerHTML=`<div class="note note--bad" style="flex-direction:column"><span><strong>Delete all results and videos and start from Day 1?</strong> This cannot be undone.</span><div class="cluster"><button class="btn btn--danger btn--s" data-act="reset-do">Delete everything</button><button class="btn btn--soft btn--s" data-act="settings">Keep my progress</button></div></div>`};
 ACT['reset-do']=()=>{S.vid.forEach(v=>VDB.del(v.id));const keep={set:S.set,name:S.name,profile:S.profile};S=Object.assign(defState(),keep);save();Cloud.flush();closeSheet();go('today');toast('Started again from Day 1')};
 /* ---------- real phone notifications in the app: one per day for the next 7 days, skipped on days already recorded ---------- */
@@ -292,15 +292,15 @@ const Notif={ln:null,
     if(!S.set.notify)return;
     const hm=(S.set.remind||'19:00').split(':').map(Number),now=Date.now(),list=[];
     for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);d.setHours(hm[0],hm[1],0,0);if(d.getTime()<=now+30000)continue;if(i===0&&!videoDue())continue;
-      list.push({id:100+i,title:'ACC · Day '+dayNo(dkey(d)),body:i===0?'Record today’s video. Question: '+VQ[todayQi()].q:'Time for today’s video question. Keep your streak going.',schedule:{at:d,allowWhileIdle:true}})}
+      list.push({id:100+i,title:'WINGRA · Day '+dayNo(dkey(d)),body:i===0?'Record today’s video. Question: '+VQ[todayQi()].q:'Time for today’s video question. Keep your streak going.',schedule:{at:d,allowWhileIdle:true}})}
     try{if(list.length)await this.ln.schedule({notifications:list})}catch(e){}}
 };
-ACT['notif-on']=async()=>{const ok=await Notif.enable();toast(ok?'Daily reminder is on':'Notifications are blocked. Allow them for ACC in your phone settings.');render()};
+ACT['notif-on']=async()=>{const ok=await Notif.enable();toast(ok?'Daily reminder is on':'Notifications are blocked. Allow them for WINGRA in your phone settings.');render()};
 ACT['notif-no']=()=>{S.set.askedN=true;save();render()};
 function checkReminder(){
   if(!videoDue()||!pastReminder())return;
   if(!NATIVE&&S.set.notify&&S.lastNotif!==dkey()&&'Notification' in window&&Notification.permission==='granted'){
-    try{new Notification('ACC: record today’s video',{body:VQ[todayQi()].q});S.lastNotif=dkey();saveLocal()}catch(e){}}
+    try{new Notification('WINGRA: record today’s video',{body:VQ[todayQi()].q});S.lastNotif=dkey();saveLocal()}catch(e){}}
   if(U.route==='today'&&U.remDay!==dkey()){U.remDay=dkey();softRender()}
 }
 /* ---------- installable web app: only when served from a real web address, top level, not in the Android app ---------- */
@@ -308,12 +308,12 @@ const PWA={evt:null,
   init(){
     if(NATIVE||!/^https?:$/.test(location.protocol)||window.top!==window||/claude\.ai|claudeusercontent/.test(location.hostname))return;
     const m=document.createElement('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.appendChild(m);
-    const a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon-192.png';document.head.appendChild(a);
+    const a=document.createElement('link');a.rel='apple-touch-icon';a.href='apple-touch-icon.png';document.head.appendChild(a);
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
     const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
     if(ios&&!standalone)document.documentElement.classList.add('ios-hint');
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.evt=e;document.documentElement.classList.add('can-install');softRender()});
-    window.addEventListener('appinstalled',()=>{this.evt=null;document.documentElement.classList.remove('can-install');toast('ACC is installed. Open it from your home screen.')});
+    window.addEventListener('appinstalled',()=>{this.evt=null;document.documentElement.classList.remove('can-install');toast('WINGRA is installed. Open it from your home screen.')});
   },
   async install(){if(!this.evt)return;this.evt.prompt();try{await this.evt.userChoice}catch(e){}this.evt=null;document.documentElement.classList.remove('can-install');softRender()}
 };

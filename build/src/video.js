@@ -179,7 +179,7 @@ const Rec={busy:false,stage:null,stream:null,mr:null,chunks:[],t0:0,iv:null,fiv:
       <div class="card stack"><div><h3>Watch it, then mark yourself</h3><p class="small muted">Be strict. 1 is weak, 3 is fine, 5 is ready for the real interview.</p></div>
         ${RUB.map(r=>`<div class="stack--s stack"><div><strong>${r[1]}</strong><br><span class="small muted">${r[2]}</span></div><div class="rate" role="group" aria-label="${r[1]}" data-k="${r[0]}">${[1,2,3,4,5].map(n=>`<button data-act="vid-rate" data-k="${r[0]}" data-n="${n}">${n}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="card stack"><div class="field"><label for="said">What I said</label><textarea id="said" class="input" placeholder="Type your answer here, the way you said it.">${esc(this.said.trim())}</textarea>
-        <span class="small muted">${this.said.trim()?'ACC wrote down what it heard. Fix any words it got wrong.':'Optional. Typing your answer lets ACC check your English, and it is good writing practice.'}</span></div>
+        <span class="small muted">${this.said.trim()?'WINGRA wrote down what it heard. Fix any words it got wrong.':'Optional. Typing your answer lets WINGRA check your English, and it is good writing practice.'}</span></div>
         <button class="btn btn--soft" data-act="vid-check">${ic('text-aa')}Check my English</button><div id="said-out"></div></div>
       <button class="btn btn--block btn--full ai-only" data-act="vid-ai" id="vid-ai">${ic('sparkle')}Ask the AI coach</button><div id="ai-out"></div>
       <div class="field"><label for="fix">One thing I will fix tomorrow</label><textarea id="fix" class="input" style="min-height:64px" placeholder="For example: smile more at the start"></textarea></div>

@@ -187,7 +187,7 @@ VIEWS.listening=()=>{
       <div class="stat"><b>${pctOf(td)==null?'–':pctOf(td)+'%'}</b><span>today</span></div><div class="stat"><b>${pctOf(all)==null?'–':pctOf(all)+'%'}</b><span>all time</span></div></div></div>
     ${weak.length?`<div class="card stack"><div class="between"><h3>Your focus topics</h3>${ic('target')}</div>${weak.slice(0,3).map(t=>{const s=S.lis.tags[t];return `<div><p><span class="mark"><strong>${TAGS[t][0]}</strong></span> <span class="small muted num">${s.w} wrong of ${s.c+s.w}</span></p><p class="small" style="margin-top:4px">${TAGS[t][1]}</p></div>`}).join('')}
       <p class="small muted">New voice notes now include more of these until you get them right.</p></div>`:''}
-    ${Voice.can||AIVoice.on?'':`<div class="note">${ic('info')}<span>This browser cannot play a voice here. ACC will show the text for a few seconds instead. For real audio, use the ACC app or open ACC in Chrome.</span></div>`}
+    ${Voice.can||AIVoice.on?'':`<div class="note">${ic('info')}<span>This browser cannot play a voice here. WINGRA will show the text for a few seconds instead. For real audio, use the WINGRA app or open WINGRA in Chrome.</span></div>`}
   </div>`;
 };
 ACT['lis-mode']=el=>{U.lis.mode=el.dataset.v;render()};
