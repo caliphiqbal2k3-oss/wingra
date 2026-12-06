@@ -50,7 +50,7 @@ function focusList(){
   return out.slice(0,6);
 }
 VIEWS.today=()=>{
-  const day=dayNo(),T=tasks(),n=T.length,done=T.filter(t=>t.done).length,due=videoDue(),o=overall(),st=streak();
+  const day=dayNo(),T=tasks(),n=T.length,done=T.filter(t=>t.done).length,due=videoDue()&&!(Cloud.on&&!Cloud.pulled),o=overall(),st=streak();
   const next=T.find(t=>!t.done),pct=Math.round(done/n*100);
   const cats=[['english','English','readeng'],['listening','Listening','listening'],['numbers','Numerical','numerical'],['video','Video','video'],['writing','Writing','write'],['airlines','Airlines','airline']];
   return `<div class="wrap">
@@ -300,6 +300,7 @@ const Notif={ln:null,
 ACT['notif-on']=async()=>{const ok=await Notif.enable();toast(ok?'Daily reminder is on':'Notifications are blocked. Allow them for WINGRA in your phone settings.');render()};
 ACT['notif-no']=()=>{S.set.askedN=true;save();render()};
 function checkReminder(){
+  if(Cloud.on&&!Cloud.pulled)return;
   if(!videoDue()||!pastReminder())return;
   if(!NATIVE&&S.set.notify&&S.lastNotif!==dkey()&&'Notification' in window&&Notification.permission==='granted'){
     try{new Notification('WINGRA: record today’s video',{body:VQ[todayQi()].q});S.lastNotif=dkey();saveLocal()}catch(e){}}

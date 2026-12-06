@@ -422,7 +422,22 @@ document.addEventListener('click',e=>{
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{
   const el=e.target.closest&&e.target.closest('[data-'+ev+']');if(el&&INP[el.dataset[ev]])INP[el.dataset[ev]](el,e)}));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-enter]')){e.preventDefault();const fn=ACT[e.target.dataset.enter];if(fn)fn(e.target,e)}
-  if(e.key==='Escape'&&U.sheet)closeSheet()});
+  /* laptop: Esc steps back like the phone's back gesture */
+  if(e.key==='Escape'){if(document.getElementById('acct'))return;e.preventDefault();Back.handle();return}
+  /* laptop: Enter presses the main button (answer check/next in tests, the main button in a pop-up or form) */
+  if(e.key==='Enter'&&!e.defaultPrevented&&!e.isComposing){
+    const t=e.target,tag=(t.tagName||'').toLowerCase();
+    if(tag==='textarea'||tag==='button'||tag==='a'||tag==='select'||(t.matches&&t.matches('[role=switch],[data-enter],[contenteditable=true]')))return;
+    if(document.getElementById('acct'))return;
+    const vis=b=>b&&!b.disabled&&b.offsetParent!==null&&b.getClientRects().length>0;
+    const sheetEl=U.sheet?$('#sheet'):null;
+    const q=[...(sheetEl||document).querySelectorAll('[data-act="q-check"],[data-act="q-next"],[data-act="q-done"],[data-act="q-leave"]')].find(vis);
+    let b=q;
+    if(!b&&(tag==='input'||sheetEl)){const scope=(tag==='input'&&t.closest('.card,.field,form,.stack'))||sheetEl||$('#view');
+      const pick=s=>[...s.querySelectorAll('button.btn')].find(x=>vis(x)&&!x.matches('.btn--soft,.btn--danger,.btn--ghost'));
+      b=pick(scope)||(tag==='input'&&scope.parentElement?pick(scope.parentElement):null)||(sheetEl?pick(sheetEl):null)}
+    if(b){e.preventDefault();b.click()}
+  }});
 ACT.go=el=>go(el.dataset.r);
 /* in the Android app, links to other sites can't open a new window: send them to the phone's browser instead */
 document.addEventListener('click',e=>{if(!NATIVE)return;const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a)return;
