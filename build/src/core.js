@@ -82,7 +82,7 @@ function mergeState(r){
 }
 
 const SEC={reading:{n:'Reading',ic:'read'},grammar:{n:'Grammar',ic:'grammar'},vocab:{n:'Words and spelling',ic:'book'},writing:{n:'Writing',ic:'write'},
-  listening:{n:'Listening',ic:'listening'},numbers:{n:'Numerical',ic:'numerical'},video:{n:'Video interview',ic:'video'}};
+  listening:{n:'Listening',ic:'listening'},numbers:{n:'Numerical',ic:'numerical'},video:{n:'Video interview',ic:'video'},cabin:{n:'Cabin English',ic:'book'}};
 const PASS=70,SKIP=90;
 const dayNo=k=>Math.max(1,ddiff(S.start,k||dkey())+1);
 const attOn=(d,s)=>S.att.filter(a=>a.d===d&&(!s||a.s===s));
@@ -431,6 +431,7 @@ const Back={
     if(U.quiz){if(U.quiz.done){ACT['q-done']();return true}if(U.quiz.exit){ACT['q-leave']();return true}ACT['q-exit']();return true}
     if(typeof Rec!=='undefined'&&Rec.busy){Rec.close();const o=$('#recopen');if(o)o.classList.remove('hide');return true}
     if(U.route==='airlines'&&U.air.open){swap(()=>{U.air.open=null;render();$('#main').scrollTop=0},'back');return true}
+    if(U.route==='english'&&U.eng.tab==='cabin'&&U.eng.cab!=null){U.eng.cab=null;Voice.stop();render();return true}
     if(U.route==='numbers'&&U.num.open!=null){swap(()=>{U.num.open=null;render();$('#main').scrollTop=0},'back');return true}
     let prev=NavStack.pop();while(prev===U.route)prev=NavStack.pop();
     if(prev){go(prev,false,true);return true}

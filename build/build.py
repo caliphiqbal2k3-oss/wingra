@@ -2,7 +2,7 @@ import re,io,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 R=lambda p:open(os.path.join(HERE,'src',p),encoding='utf-8').read()
 css=R('fonts.css')+'\n'+R('styles.css')+'\n'+R('uicons.css')+'\n'+R('theme2.css')
-js='\n'.join(R(f) for f in ['media.js','core.js','airlines.js','english-data.js','english-advanced.js','english-when.js','english-passages.js','english.js','listening.js','numbers.js','video.js','writing.js','home.js'])
+js='\n'.join(R(f) for f in ['media.js','core.js','airlines.js','english-data.js','english-advanced.js','english-when.js','english-passages.js','english.js','cabin.js','listening.js','numbers.js','video.js','writing.js','home.js'])
 icon=re.search(r"const LOGO='([^']+)'",R('media.js')).group(1)
 html=f'''<!DOCTYPE html>
 <html lang="en">

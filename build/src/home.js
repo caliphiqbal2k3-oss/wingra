@@ -2,6 +2,7 @@
 function tasks(){
   const d=dkey(),a=s=>attOn(d,s),rd=a('reading'),gr=a('grammar'),li=a('listening'),nu=a('numbers'),vi=S.vid.filter(v=>v.d===d),wr=(S.wri||[]).filter(v=>v.d===d),e=engDay(dayNo());
   return [
+   dayNo()%2===0?(()=>{const cb=a('cabin'),T=CABIN[Math.floor(dayNo()/2)%CABIN.length];return {t:'Cabin English: '+T.t,s:cb.length?`Cabin English test ${pctOf(cb)}%`:T.s+', then a test',ic:'read',short:'Cabin English',done:cb.length>0,act:'t-cabin',ci:CABIN.indexOf(T)}})():
    {t:'Read today’s paragraph',s:rd.length?`Reading test ${pctOf(rd)}%`:`“${e.passage.title}”, five new words, then a test`,ic:'read',short:'Reading',done:rd.length>0,act:'t-read'},
    {t:'Grammar: '+GRAMMAR[S.gram.cur].t,s:gr.length?`Grammar test ${pctOf(gr)}%`:`Lesson ${S.gram.cur+1} of ${GRAMMAR.length}, then a test`,ic:'grammar',short:'Grammar',done:gr.length>0,act:'t-gram'},
    {t:'Listen to 3 voice notes',s:li.length?`${Math.min(li.length,3)} of 3 done · ${pctOf(li)}%`:'15 to 30 seconds each, with questions',ic:'listening',short:'Listening',done:li.length>=3,act:'t-lis'},
@@ -17,7 +18,7 @@ function secStats(s){
 }
 function overall(){
   const st={};Object.keys(SEC).forEach(k=>st[k]=secStats(k));
-  const eng=['reading','grammar','vocab'].map(k=>st[k].cur).filter(x=>x!=null);
+  const eng=['reading','grammar','vocab','cabin'].map(k=>st[k].cur).filter(x=>x!=null);
   const parts=[[eng.length?avg(eng):null,.25,'English'],[st.writing.cur,.15,'Writing'],[st.listening.cur,.2,'Listening'],[st.numbers.cur,.15,'Numerical'],[st.video.cur,.25,'Video interview']];
   const have=parts.filter(p=>p[0]!=null),w=have.reduce((s,p)=>s+p[1],0);
   return {st,parts,have:have.length,pct:have.length?Math.round(have.reduce((s,p)=>s+p[0]*p[1],0)/w):null};
@@ -323,6 +324,7 @@ const PWA={evt:null,
   async install(){if(!this.evt)return;this.evt.prompt();try{await this.evt.userChoice}catch(e){}this.evt=null;document.documentElement.classList.remove('can-install');softRender()}
 };
 ACT['pwa-install']=()=>PWA.install();
+ACT['t-cabin']=()=>{const T=tasks().find(t=>t.act==='t-cabin');go('english');U.eng.tab='cabin';U.eng.cab=T?T.ci:null;setTimeout(render,0)};
 ACT['place-retake']=()=>{go('english');setTimeout(()=>ACT['place-start'](),50)};
 ACT['push-toggle']=async el=>{if(Push.on){await Push.off();toast('Phone notifications are off');render();return}
   toast('Turning on…');const m=await Push.enable();toast(m||'Phone notifications are on');render()};

@@ -92,7 +92,7 @@ function lessonCard(idx){
 }
 VIEWS.english=()=>{
   const e=U.eng,day=dayNo(),d=engDay(day),p=curPassage(),cur=e.lesson==null?S.gram.cur:e.lesson;
-  const tabs=seg([['lesson','Lesson'],['tests','Tests'],['course','Grammar course']],e.tab,'eng-tab');
+  const tabs=seg([['lesson','Lesson'],['cabin','Cabin'],['tests','Tests'],['course','Course']],e.tab,'eng-tab');
   let body='';
   if(e.tab==='lesson'){
     const rd=attOn(dkey(),'reading');
@@ -127,6 +127,8 @@ VIEWS.english=()=>{
       ${row('mock-test','mock','Airline-style mock test','20 questions against the clock, marks at the end')}
     </div>
     <div class="note">${ic('info')}<span>Every test is new: fresh questions, new order, new paragraph. Marks go straight into Results.</span></div>`;
+  }else if(e.tab==='cabin'){
+    body=e.cab==null?cabinList():cabinTopic(e.cab);
   }else{
     body=`${S.place?`<div class="cluster">${['grammar','vocab','reading','listening'].filter(k=>S.place.levels[k]!=null).map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading',listening:'Listening'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
       return `<button class="row${b>=PASS?' done':''}" data-act="eng-lesson" data-i="${i}"><span class="row__ic num" style="font-weight:700">${b>=PASS?ic('check'):i+1}</span>
@@ -180,7 +182,7 @@ Reply with only JSON: {"questions":[{"q":"sentence with ___","options":["a","b",
     Quiz.start({sec:'grammar',title:'Grammar test · '+L.t+' (AI questions)',questions:qs.slice(0,8),meta:{l:L.id,k:'ai'},again:'gram-test',againLabel:'New test on this lesson',onDone:res=>gramDone(idx,res)});
   }catch(e){toast(AI.msg(e));el.disabled=false;el.innerHTML=ic('sparkle')+'New AI questions on this lesson'}
 };
-LEAVE.english=()=>{U.eng.lesson=null};
+LEAVE.english=()=>{U.eng.lesson=null;if(typeof CabRec!=='undefined'&&CabRec.mr){try{CabRec.mr.stop()}catch(x){}}};
 
 /* ---------- WINGRA placement test: sets the starting lesson and a level per skill (does not count in Results) ---------- */
 const levelOf=p=>p>=90?3:p>=75?2:p>=50?1:0;
