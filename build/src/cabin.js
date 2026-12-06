@@ -68,7 +68,7 @@ function cabinList(){
   return `<div class="stack">${S.place?'':'<div class="note">'+ic('info')+'<span>Cabin English uses general cabin crew wording. Each airline teaches its own exact scripts during training.</span></div>'}
   <div class="card card--pad0 list">${CABIN.map((T,i)=>{const b=secBest('cabin',T.id);return `<button class="row${b>=PASS?' done':''}" data-act="cab-open" data-i="${i}"><span class="row__ic">${b>=PASS?ic('check'):ic(T.ic)}</span>
     <span class="grow"><span class="row__t">${esc(T.t)}</span><span class="row__s" style="display:block">${esc(T.s)}</span></span><span class="row__end">${bestChip(b)}${ic('caret-right')}</span></button>`}).join('')}</div>
-  <p class="small muted">More topics coming next: service English, difficult passengers, medical and emergency English.</p></div>`;
+  </div>`;
 }
 function secBest(sec,id){const a=S.att.filter(x=>x.s===sec&&x.m&&x.m.t===id);return a.length?Math.max(...a.map(x=>Math.round(x.sc/x.to*100))):null}
 function cabinTopic(i){
@@ -83,6 +83,9 @@ function cabinTopic(i){
     <button class="btn btn--soft btn--s" data-act="cab-cmds">${ic('speaker-high')}Hear the commands</button></div>`;
   if(T.id==='basics')body=`<div class="card stack--s stack"><h3>Phonetic alphabet</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${PHON.map((p,k)=>`<button class="btn btn--soft btn--s" data-act="cab-phon" data-i="${k}" style="justify-content:flex-start"><strong>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[k]}</strong>&nbsp;${esc(p)}</button>`).join('')}</div></div>
     <div class="card stack--s stack"><h3>How it works</h3><ul class="bullets">${T.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  if(T.groups)body=T.groups.map((G,g)=>`<div class="card stack--s stack"><h3>${esc(G.h)}</h3>${G.items.map((x,k)=>`<div class="stack--s stack" style="padding:8px 0;border-top:${k?'1px solid var(--line)':'0'}">
+      <div class="between" style="align-items:flex-start;gap:10px"><strong>${esc(x[0])}</strong>${/^Not “/.test(x[0])?'':`<button class="iconbtn" data-act="cab-phr" data-g="${g}" data-k="${k}" aria-label="Hear it">${ic('speaker-high')}</button>`}</div>
+      <p class="small"><strong>Means:</strong> ${esc(x[1])}</p><p class="small muted"><strong>When:</strong> ${esc(x[2])}</p></div>`).join('')}</div>`).join('');
   return `<div class="stack"><button class="btn btn--ghost btn--s" data-act="cab-back" style="scroll-margin-top:90px" style="width:max-content">${ic('arrow-left')}All Cabin English topics</button>
     <div class="card stack"><h2>${esc(T.t)}</h2><p class="muted">${esc(T.s)}</p>
     <div class="card card--soft stack--s stack"><h3>When to use it</h3>${T.when.map(x=>`<p class="small">${esc(x)}</p>`).join('')}</div></div>
@@ -116,3 +119,5 @@ ACT['cab-test']=el=>{const i=+el.dataset.i,T=CABIN[i],r=fresh();Voice.stop();
   const qs=T.id==='basics'?basicsQs(r):r.shuffle(T.qs.map(q=>shuffleQ(gq(q),r)));
   Quiz.start({sec:'cabin',title:'Cabin English · '+T.t,questions:qs,meta:{t:T.id},again:'cab-test-again',againLabel:'New test on this topic'})};
 ACT['cab-test-again']=()=>{const id=U.quiz&&U.quiz.cfg.meta&&U.quiz.cfg.meta.t,i=Math.max(0,CABIN.findIndex(T=>T.id===id));ACT['cab-test']({dataset:{i:String(i)}})};
+
+ACT['cab-phr']=el=>{const T=CABIN[U.eng.cab],x=T&&T.groups&&T.groups[+el.dataset.g].items[+el.dataset.k];if(!x)return;Voice.stop();Voice.speak([{t:x[0]}]).then(ok=>{if(!ok)toast('No sound? Turn off your silent switch.')})};
