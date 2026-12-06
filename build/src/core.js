@@ -72,6 +72,8 @@ function mergeState(r){
   S.vid=S.vid.filter(v=>!del.has(v.id)).sort((a,b)=>a.t-b.t);
   S.wri=S.wri||[];const wids=new Set(S.wri.map(v=>v.id));(r.wri||[]).forEach(v=>{if(!wids.has(v.id))S.wri.push(v)});S.wri=S.wri.filter(v=>!del.has(v.id)).sort((a,b)=>a.t-b.t);
   if(r.start&&r.start<S.start)S.start=r.start;
+  if(r.gram&&r.gram.placed){S.gram.placed=Object.assign({},S.gram.placed||{},r.gram.placed)}
+  if(r.place&&(!S.place||(r.place.t||0)>(S.place.t||0)))S.place=r.place;
   ['gram','num'].forEach(k=>{const a=S[k],b=r[k]||{};a.cur=Math.max(a.cur||0,b.cur||0);Object.keys(b.best||{}).forEach(i=>{a.best[i]=Math.max(a.best[i]||0,b.best[i]||0)})});
   if((r.updated||0)>(S.updated||0)){
     if(r.set)S.set=Object.assign(S.set,r.set);if(r.profile)S.profile=Object.assign(S.profile,r.profile);
@@ -81,7 +83,7 @@ function mergeState(r){
 
 const SEC={reading:{n:'Reading',ic:'read'},grammar:{n:'Grammar',ic:'grammar'},vocab:{n:'Words and spelling',ic:'book'},writing:{n:'Writing',ic:'write'},
   listening:{n:'Listening',ic:'listening'},numbers:{n:'Numerical',ic:'numerical'},video:{n:'Video interview',ic:'video'}};
-const PASS=70;
+const PASS=70,SKIP=90;
 const dayNo=k=>Math.max(1,ddiff(S.start,k||dkey())+1);
 const attOn=(d,s)=>S.att.filter(a=>a.d===d&&(!s||a.s===s));
 const pctOf=list=>list.length?Math.round(avg(list.map(a=>a.sc/a.to*100))):null;

@@ -39,6 +39,9 @@ function gramDone(idx,res){
   const L=GRAMMAR[idx];S.gram.best[L.id]=Math.max(S.gram.best[L.id]||0,res.pct);let html='';
   if(res.pct>=PASS&&idx===S.gram.cur&&idx<GRAMMAR.length-1){S.gram.cur=idx+1;U.eng.lesson=null;
     html=`<div class="note note--good">${ic('seal-check')}<span>Lesson passed. Next lesson: <strong>${esc(GRAMMAR[idx+1].t)}</strong>.</span></div>`}
+  else if(res.pct>=SKIP&&idx>S.gram.cur){S.gram.cur=Math.min(idx+1,GRAMMAR.length-1);U.eng.lesson=null;
+    html=`<div class="note note--good">${ic('seal-check')}<span>Tested out with ${res.pct}%. You now continue from <strong>${esc(GRAMMAR[S.gram.cur].t)}</strong>.</span></div>`}
+  else if(idx>S.gram.cur&&res.pct>=PASS)html=`<div class="note">${ic('info')}<span>Good score. To skip ahead you need ${SKIP}% or more; this result still counts in Results.</span></div>`;
   else if(res.pct<PASS)html=`<div class="note note--warn">${ic('lightbulb')}<span>You need ${PASS}% to move on. Read the lesson once more, then try a new test.</span></div>`;
   save();return html;
 }
@@ -74,13 +77,16 @@ function lessonCard(idx){
   const L=GRAMMAR[idx],b=S.gram.best[L.id];
   return `<div class="card stack" id="lesson-card">
     <div class="between"><h2>Grammar: ${esc(L.t)}</h2><span class="chip chip--soft num">${idx+1} of ${GRAMMAR.length}</span></div>
-    <p class="muted">${esc(L.s)}</p>
+    <p class="muted">${esc(L.s)}</p>${L.adv?'<span class="chip chip--lime" style="height:26px;font-size:12.5px;width:max-content">Advanced</span>':''}
+    ${L.when?`<div class="card card--soft stack--s stack"><h3>When to use it</h3>${L.when.map(x=>`<p class="small">${esc(x)}</p>`).join('')}</div>`:''}
+    <h3>How it works</h3>
     <ul class="bullets">${L.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
     <div class="card card--soft stack--s stack"><h3>Examples</h3>${L.ex.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
     <div class="stack--s stack"><h3>Watch out</h3>${L.mis.map(m=>`<div class="small" style="display:grid;grid-template-columns:20px 1fr;gap:4px 8px;align-items:start">
       <span style="color:var(--bad)">${ic('x-circle')}</span><span style="text-decoration:line-through;color:var(--ink-2)">${esc(m[0])}</span>
       <span style="color:var(--good)">${ic('check-circle')}</span><strong>${esc(m[1])}</strong></div>`).join('')}</div>
-    <div class="cluster"><button class="btn" data-act="gram-test" data-i="${idx}">${ic('exam')}Test me on this lesson</button>${bestChip(b)}</div>
+    <div class="cluster"><button class="btn" data-act="gram-test" data-i="${idx}">${ic('exam')}${idx>S.gram.cur&&!(b>=PASS)?'Skip with a test':'Test me on this lesson'}</button>${bestChip(b)}${(S.gram.placed||{})[L.id]?'<span class="chip chip--soft" style="height:28px;font-size:13px">Placed</span>':''}</div>
+    ${idx>S.gram.cur&&!(b>=PASS)?`<p class="small muted">Already know this? Score ${SKIP}% or more and you jump straight past it.</p>`:''}
     <button class="btn btn--soft ai-only" data-act="gram-ai" data-i="${idx}">${ic('sparkle')}New AI questions on this lesson</button>
   </div>`;
 }
@@ -90,7 +96,7 @@ VIEWS.english=()=>{
   let body='';
   if(e.tab==='lesson'){
     const rd=attOn(dkey(),'reading');
-    body=`
+    body=placeCard()+`
     <div class="card stack">
       <div class="between"><h2>${esc(p.title)}</h2><span class="chip chip--soft">${p.ai?'AI paragraph':e.passage?'Extra paragraph':'Day '+day}</span></div>
       <p class="passage" id="passage">${esc(p.text)}</p>
@@ -122,11 +128,11 @@ VIEWS.english=()=>{
     </div>
     <div class="note">${ic('info')}<span>Every test is new: fresh questions, new order, new paragraph. Marks go straight into Results.</span></div>`;
   }else{
-    body=`<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
+    body=`${S.place?`<div class="cluster">${['grammar','vocab','reading'].map(k=>`<span class="chip chip--soft" style="height:30px;font-size:13px">${{grammar:'Grammar',vocab:'Words',reading:'Reading'}[k]}: <strong style="margin-left:4px">${LEVELS[S.place.levels[k]]}</strong></span>`).join('')}</div>`:''}<div class="card card--pad0 list">${GRAMMAR.map((L,i)=>{const b=S.gram.best[L.id],isCur=i===S.gram.cur;
       return `<button class="row${b>=PASS?' done':''}" data-act="eng-lesson" data-i="${i}"><span class="row__ic num" style="font-weight:700">${b>=PASS?ic('check'):i+1}</span>
         <span class="grow"><span class="row__t">${esc(L.t)}</span><span class="row__s" style="display:block">${esc(L.s)}</span></span>
-        <span class="row__end">${isCur?'<span class="chip chip--lime" style="height:26px;font-size:12.5px">Now</span>':''}${bestChip(b)}${ic('caret-right')}</span></button>`}).join('')}</div>
-    <p class="small muted">Pass a lesson test with ${PASS}% to move to the next lesson. You can open any lesson at any time.</p>`;
+        <span class="row__end">${isCur?'<span class="chip chip--lime" style="height:26px;font-size:12.5px">Now</span>':''}${(S.gram.placed||{})[L.id]&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Placed</span>':''}${L.adv&&!isCur&&!(b>=PASS)?'<span class="chip chip--soft" style="height:26px;font-size:12.5px">Adv</span>':''}${bestChip(b)}${ic('caret-right')}</span></button>`}).join('')}</div>
+    <p class="small muted">Pass a lesson test with ${PASS}% to move to the next lesson. Already know a later lesson? Score ${SKIP}% on its test to skip ahead. You can open any lesson at any time.</p>`;
   }
   return `<div class="wrap">${pageHero('english',`English, day ${day}`,`Read, learn, then test yourself. Airline tests check grammar, words and short reading.`)}
     ${learnSeg()}
@@ -175,3 +181,44 @@ Reply with only JSON: {"questions":[{"q":"sentence with ___","options":["a","b",
   }catch(e){toast(AI.msg(e));el.disabled=false;el.innerHTML=ic('sparkle')+'New AI questions on this lesson'}
 };
 LEAVE.english=()=>{U.eng.lesson=null};
+
+/* ---------- WINGRA placement test: sets the starting lesson and a level per skill (does not count in Results) ---------- */
+const levelOf=p=>p>=90?3:p>=75?2:p>=50?1:0;
+function placeCard(){
+  if(S.place||U.eng.placeHide)return '';
+  return `<div class="card card--lime stack--s stack"><div class="between"><h3>Find your level</h3>${pi('exam','big')}</div>
+    <p class="small">A 15-minute placement test: grammar, cabin crew words and reading. WINGRA then skips what you already know and starts you at the right lesson. It does not count in your Results.</p>
+    <div class="cluster"><button class="btn btn--s" data-act="place-start">${ic('play')}Start the placement test</button><button class="btn btn--soft btn--s" data-act="place-later">Later</button></div></div>`;
+}
+function placeQuestions(){
+  const r=fresh(),qs=[];
+  PLACE_BANDS.forEach((B,bi)=>{const pool=[];for(let i=B.from;i<=Math.min(B.to,GRAMMAR.length-1);i++)GRAMMAR[i].qs.forEach(q=>pool.push([q,i]));
+    r.sample(pool,6).forEach(([q,i])=>qs.push(Object.assign(shuffleQ(gq(q),r),{part:'grammar',band:bi,pre:'Grammar'})))});
+  const step=Math.floor(VOCAB.length/15);
+  for(let k=0;k<15;k++){const w=VOCAB[Math.min(VOCAB.length-1,k*step+r.int(0,step-1))],wr=r.sample(VOCAB.filter(x=>x!==w),5).map(x=>x[1]);
+    qs.push(Object.assign(mc(r,`What does “${w[0]}” mean?`,w[1],wr,`${w[0]}: ${w[1]}. Example: ${w[2]}`),{part:'vocab',pre:'Cabin crew words'}))}
+  const p=PASSAGES[r.int(0,PASSAGES.length-1)](r);
+  p.qs.forEach(q=>qs.push(Object.assign({},q,{part:'read1',pre:p.text})));
+  PLACE_READ.qs.forEach(q=>qs.push(Object.assign(shuffleQ(gq(q),r),{part:'read2',pre:PLACE_READ.text})));
+  return qs;
+}
+function placeDone(res){
+  const by=k=>res.items.filter(i=>i.q.part===k),pct=a=>a.length?Math.round(a.filter(i=>i.ok).length/a.length*100):0;
+  let passed=0;for(let b=0;b<PLACE_BANDS.length;b++){const it=res.items.filter(i=>i.q.part==='grammar'&&i.q.band===b);if(it.filter(i=>i.ok).length>=5)passed++;else break}
+  const startIdx=passed>=PLACE_BANDS.length?GRAMMAR.length-1:PLACE_BANDS[passed].from;
+  S.gram.placed=S.gram.placed||{};for(let i=0;i<startIdx;i++)S.gram.placed[GRAMMAR[i].id]=true;
+  if(startIdx>S.gram.cur)S.gram.cur=startIdx;
+  const gl=passed===0?0:passed<=2?1:passed<=4?2:3,vl=levelOf(pct(by('vocab'))),rd=by('read1').concat(by('read2')),rc=rd.filter(i=>i.ok).length,
+    rl=rc>=9?3:rc>=7?2:rc>=5?1:0;
+  S.place={t:Date.now(),levels:{grammar:gl,vocab:vl,reading:rl},start:startIdx,scores:{grammar:pct(by('grammar')),vocab:pct(by('vocab')),reading:pct(rd)}};
+  if(gl>=2&&rl>=2){S.set.rate=1;S.set.readalong=false}
+  U.eng.lesson=null;save();
+  const row=(n,l,p)=>`<div class="between"><span>${n}</span><span class="cluster"><span class="small muted num">${p}%</span><span class="chip chip--${l>=2?'lime':'soft'}" style="height:26px;font-size:12.5px">${LEVELS[l]}</span></span></div>`;
+  return `<div class="card stack"><h3>Your levels</h3>
+    ${row('Grammar',gl,S.place.scores.grammar)}${row('Cabin crew words',vl,S.place.scores.vocab)}${row('Reading',rl,S.place.scores.reading)}
+    <p class="small">You start the grammar course at <strong>${esc(GRAMMAR[S.gram.cur].t)}</strong> (lesson ${S.gram.cur+1} of ${GRAMMAR.length}).${startIdx>0?` Lessons 1 to ${startIdx} are marked “Placed”: open them any time to review.`:''}</p>
+    ${gl>=2&&rl>=2?'<p class="small muted">Listening now plays at normal speed with the read-along text off.</p>':''}
+    <p class="small muted">This test does not count in Results. You can retake it from Settings.</p></div>`;
+}
+ACT['place-start']=()=>{Voice.stop();Quiz.start({title:'Placement test',questions:placeQuestions(),onDone:res=>placeDone(res)})};
+ACT['place-later']=()=>{U.eng.placeHide=true;render()};

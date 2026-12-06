@@ -243,6 +243,7 @@ function settingsHTML(){
     <p class="small muted">No sound? Turn off your iPhone’s silent switch, then try again.</p>
     <div class="card stack"><div><h3>Your progress</h3><p class="small muted">Saved on this device<span class="cloud-only"> and in your WINGRA account (${esc(SB.email||'')})</span>. Videos stay on this device only.</p></div>
       <div class="cluster"><button class="btn btn--soft btn--s" data-act="backup">${ic('copy')}Copy a backup</button><button class="btn btn--soft btn--s" data-act="restore-open">${ic('upload-simple')}Restore a backup</button></div><div id="restore"></div>
+      <button class="btn btn--soft btn--s" data-act="place-retake">${ic('exam')}${S.place?'Retake the placement test':'Take the placement test'}</button>
       <button class="btn btn--soft btn--s cloud-only" data-act="sign-out">${ic('arrow-square-out')}Sign out</button>
       <div id="reset"><button class="btn btn--danger btn--s" data-act="reset-ask">${ic('arrow-counter-clockwise')}Start again from Day 1</button></div></div>
     <div class="card stack--s stack"><div class="between"><h3>App version</h3><span class="chip chip--soft num">${APPV}</span></div>
@@ -322,6 +323,7 @@ const PWA={evt:null,
   async install(){if(!this.evt)return;this.evt.prompt();try{await this.evt.userChoice}catch(e){}this.evt=null;document.documentElement.classList.remove('can-install');softRender()}
 };
 ACT['pwa-install']=()=>PWA.install();
+ACT['place-retake']=()=>{go('english');setTimeout(()=>ACT['place-start'](),50)};
 ACT['push-toggle']=async el=>{if(Push.on){await Push.off();toast('Phone notifications are off');render();return}
   toast('Turning on…');const m=await Push.enable();toast(m||'Phone notifications are on');render()};
 ACT['push-test']=async()=>{toast('Sending…');const m=await Push.test();toast(m||'Sent. It should arrive in a few seconds.')};
