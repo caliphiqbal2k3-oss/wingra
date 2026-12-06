@@ -45,7 +45,7 @@ async function sendPush(sub, payload, env, fetchFn) {
    Runs every 15 minutes (from the database timer) or when the app asks for a test.
    First reminder at the chosen time, second one 2 hours later, only if today's tasks are not all done. */
 import { createClient } from "npm:@supabase/supabase-js@2";
-const VAPID = { VAPID_PUBLIC: 'BPPYkYcLTmh65eez6_iTotCRSuHwr5Zht_GlP0XCHT3qxjSw9j-hK5CrrZVI4XHYxqI8IGUkSAc3-ZnDxRoiepk', VAPID_PRIVATE: Deno.env.get('VAPID_PRIVATE'), VAPID_SUBJECT: 'mailto:khalifaiqbal185@gmail.com' };
+const VAPID = { get VAPID_PRIVATE() { return Deno.env.get('VAPID_PRIVATE'); }, VAPID_PUBLIC: 'BPPYkYcLTmh65eez6_iTotCRSuHwr5Zht_GlP0XCHT3qxjSw9j-hK5CrrZVI4XHYxqI8IGUkSAc3-ZnDxRoiepk', VAPID_SUBJECT: 'mailto:khalifaiqbal185@gmail.com' };
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { ...CORS, 'Content-Type': 'application/json' } });
 function local(now, tz) {
@@ -58,11 +58,16 @@ function message(left, total, second) {
   const t = left === total ? 'Today’s training is waiting' : left + ' of ' + total + ' tasks left today';
   return { title: 'WINGRA', body: second ? t + '. Still time to keep your streak ✈️' : t + '. Keep your streak going ✈️', tag: 'wingra-daily', url: './' };
 }
+let lastNotes = [];
 async function deliver(admin, uid, payload) {
-  const subs = await admin.from('push_subs').select('*').eq('user_id', uid); let sent = 0;
+  const subs = await admin.from('push_subs').select('*').eq('user_id', uid); let sent = 0; const notes = [];
+  if (!VAPID.VAPID_PRIVATE) notes.push('VAPID_PRIVATE secret is missing');
   for (const s of subs.data || []) {
-    try { const st = await sendPush(s, payload, VAPID); if (st === 404 || st === 410) await admin.from('push_subs').delete().eq('id', s.id); else if (st >= 200 && st < 300) sent++; } catch (e) {}
+    try { const st = await sendPush(s, payload, VAPID); notes.push('status ' + st); console.log('push', st);
+      if (st === 404 || st === 410) await admin.from('push_subs').delete().eq('id', s.id); else if (st >= 200 && st < 300) sent++; }
+    catch (e) { notes.push('error ' + String(e && e.message || e)); console.error('push error', e); }
   }
+  lastNotes = notes;
   return sent;
 }
 async function runAll(admin, now) {
@@ -89,7 +94,7 @@ Deno.serve(async (req) => {
       const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
       const u = await admin.auth.getUser(tok); if (u.error || !u.data.user) return J({ error: 'sign in' }, 401);
       const sent = await deliver(admin, u.data.user.id, { title: 'WINGRA', body: 'Test notification. Reminders are working ✈️', tag: 'wingra-test', url: './' });
-      return J({ ok: true, sent });
+      return J({ ok: true, sent, notes: lastNotes });
     }
     return J(await runAll(admin, new Date()));
   } catch (e) { return J({ error: String(e && e.message || e) }, 500); }
