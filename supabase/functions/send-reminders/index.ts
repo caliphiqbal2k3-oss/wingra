@@ -62,6 +62,8 @@ let lastNotes = [];
 async function deliver(admin, uid, payload) {
   const subs = await admin.from('push_subs').select('*').eq('user_id', uid); let sent = 0; const notes = [];
   if (!VAPID.VAPID_PRIVATE) notes.push('VAPID_PRIVATE secret is missing');
+  if (subs.error) notes.push('db ' + subs.error.message);
+  if (!subs.error && !(subs.data || []).length) notes.push('no phone registered');
   for (const s of subs.data || []) {
     try { const st = await sendPush(s, payload, VAPID); notes.push('status ' + st); console.log('push', st);
       if (st === 404 || st === 410) await admin.from('push_subs').delete().eq('id', s.id); else if (st >= 200 && st < 300) sent++; }
@@ -88,7 +90,8 @@ async function runAll(admin, now) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return J({ ok: true });
   try {
-    const admin = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
+    let sk = ''; try { const ks = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); sk = ks.default || Object.values(ks)[0] || ''; } catch (e) {}
+    const admin = createClient(Deno.env.get('SUPABASE_URL'), sk || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
     let body = {}; try { body = await req.json(); } catch (e) {}
     if (body && body.test) {
       const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
