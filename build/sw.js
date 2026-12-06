@@ -8,3 +8,7 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r,{cache:'no-store'}).then(res=>{if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res})
     .catch(()=>caches.match(r).then(m=>m||caches.match('./index.html'))));
 });
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.title||'WINGRA',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'wingra',data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const l=await self.clients.matchAll({type:'window',includeUncached:true});
+  for(const c of l){if('focus' in c)return c.focus()}return self.clients.openWindow((e.notification.data&&e.notification.data.url)||'./')})())});

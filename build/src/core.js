@@ -197,6 +197,7 @@ const Cloud={timer:null,writing:false,dirty:false,on:false,pulled:false,
   async flush(){
     if(!this.on||!this.pulled||this.writing||!this.dirty||!navigator.onLine)return;this.writing=true;this.dirty=false;
     try{const c=JSON.parse(JSON.stringify(S));delete c.lastNotif;
+      try{const T=tasks();c.today={d:dkey(),done:T.filter(t=>t.done).length,total:T.length}}catch(e){}
       await SB.req('/rest/v1/progress',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SB.uid,data:c,updated_at:new Date().toISOString()})});
       this.photos();
     }catch(e){this.dirty=true;if(e&&e.status===401)Account.lost()}
@@ -210,6 +211,30 @@ const Cloud={timer:null,writing:false,dirty:false,on:false,pulled:false,
   async photo(id){if(!this.on)return null;try{const r=await SB.req('/storage/v1/object/authenticated/writing/'+SB.uid+'/'+id+'.jpg');const b=await r.blob();VDB.put(id,b);return b}catch(e){return null}},
   async drop(id,n){if(!this.on)return;const names=[];for(let i=0;i<n;i++)names.push(SB.uid+'/'+id+'_'+i+'.jpg');
     try{await SB.req('/storage/v1/object/writing',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:names})})}catch(e){}}
+};
+/* ---------- phone notifications (Web Push via Supabase) ---------- */
+const Push={pub:'BPPYkYcLTmh65eez6_iTotCRSuHwr5Zht_GlP0XCHT3qxjSw9j-hK5CrrZVI4XHYxqI8IGUkSAc3-ZnDxRoiepk',
+  get ok(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window},
+  get standalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches},
+  get on(){return !!S.set.push&&this.ok&&Notification.permission==='granted'},
+  key(){const s=this.pub.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-this.pub.length%4)%4),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o},
+  async enable(){
+    if(!this.ok)return 'This browser cannot show notifications.';
+    if(/iP(hone|ad|od)/.test(navigator.userAgent)&&!this.standalone)return 'Open WINGRA from your Home Screen first, then turn this on.';
+    if(!SB.uid)return 'Sign in first.';
+    let p='denied';try{p=await Notification.requestPermission()}catch(e){}
+    if(p!=='granted')return 'Notifications are blocked. Allow them for WINGRA in your phone settings.';
+    try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.key()});
+      const j=sub.toJSON();
+      await SB.req('/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SB.uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:navigator.userAgent.slice(0,120)})});
+      S.set.push=true;save();await this.prefs();return ''}
+    catch(e){return 'Could not turn on notifications. Check your internet and try again.'}},
+  async prefs(){if(!SB.uid)return;try{await SB.req('/rest/v1/push_prefs?on_conflict=user_id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({user_id:SB.uid,remind:S.set.remind||'19:00',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai',active:!!S.set.push})})}catch(e){}},
+  async test(){try{const r=await SB.req('/functions/v1/send-reminders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true})});const j=await r.json();return j&&j.sent?'':'No notification was sent. Turn notifications on again.'}catch(e){return 'Could not reach the reminder service.'}},
+  async off(){S.set.push=false;save();await this.prefs();try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub){const ep=sub.endpoint;await sub.unsubscribe();SB.req('/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE'}).catch(()=>{})}}catch(e){}}
 };
 /* ---------- sign-in screen ---------- */
 const Account={mode:'in',

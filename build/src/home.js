@@ -236,7 +236,8 @@ function settingsHTML(){
     <div class="field"><span class="label">Look</span>${seg([['auto','Auto','device-mobile'],['light','Light','sun'],['dark','Dark','moon']],S.set.theme,'set-theme')}</div>
     <div class="field"><label for="s-rem">Daily video reminder</label><input id="s-rem" type="time" class="input" data-change="set-rem" value="${esc(S.set.remind)}">
       <span class="small muted">After this time, WINGRA shows a reminder on the Today screen until you record.</span></div>
-    ${NATIVE?'':'<p class="small muted">Phone notifications are coming in a later update. Until then, the Today screen reminds you after this time.</p>'}${!NATIVE?'':`<button class="switch" role="switch" aria-checked="${!!(S.set.notify&&perm==='granted')}" data-act="set-notify"><span><strong>Alert on this device</strong><br><span class="small muted">${NATIVE?'A phone notification at your reminder time on days you have not recorded yet.':canN?'Works while WINGRA is open in a browser tab.':'This view cannot show alerts. The Today screen still reminds you.'}</span></span><i></i></button>`}
+    ${NATIVE?'':`<button class="switch" role="switch" aria-checked="${Push.on}" data-act="push-toggle"><span><strong>Phone notifications</strong><br><span class="small muted">${Push.on?'On. A reminder at this time if today’s tasks are not all done, and one more 2 hours later.':'A reminder at this time if today’s tasks are not all done, and one more 2 hours later. Works when WINGRA is opened from your Home Screen.'}</span></span><i></i></button>
+      ${Push.on?'<button class="btn btn--soft btn--s" data-act="push-test">'+ic('bell')+'Send a test notification</button>':''}`}${!NATIVE?'':`<button class="switch" role="switch" aria-checked="${!!(S.set.notify&&perm==='granted')}" data-act="set-notify"><span><strong>Alert on this device</strong><br><span class="small muted">${NATIVE?'A phone notification at your reminder time on days you have not recorded yet.':canN?'Works while WINGRA is open in a browser tab.':'This view cannot show alerts. The Today screen still reminds you.'}</span></span><i></i></button>`}
     ${voices.length?`<div class="field"><label for="s-voice">Voice for listening</label><select id="s-voice" class="input" data-change="set-voice"><option value="">A new voice every time</option>${voices.slice(0,24).map(v=>`<option value="${esc(v.name)}"${S.set.voice===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>`:''}
     <button class="btn btn--soft" data-act="voice-test">${ic('speaker-high')}Test the voice</button>
     <p class="small muted">No sound? Turn off your iPhone’s silent switch, then try again.</p>
@@ -256,7 +257,7 @@ INP['set-photo']=el=>{const f=el.files&&el.files[0];el.value='';if(!f)return;con
     S.photo=c.toDataURL('image/jpeg',.82);save();render();toast('Photo updated')};im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo could not be opened.')};im.src=u};
 INP['set-name']=el=>{S.name=el.value.trim().slice(0,30);save()};
 ACT['set-theme']=el=>{S.set.theme=el.dataset.v;save();applyTheme();ACT.settings()};
-INP['set-rem']=el=>{if(/^\d\d:\d\d$/.test(el.value)){S.set.remind=el.value;S.lastNotif='';save();checkReminder();Notif.sync()}};
+INP['set-rem']=el=>{if(/^\d\d:\d\d$/.test(el.value)){S.set.remind=el.value;S.lastNotif='';save();checkReminder();Notif.sync();if(S.set.push)Push.prefs()}};
 INP['set-voice']=el=>{S.set.voice=el.value;save()};
 ACT['key-save']=async()=>{const v=($('#s-key').value||'').trim();if(!v){toast('Paste your key first.');return}
   if(!/^[A-Za-z0-9_\-]{20,}$/.test(v)){toast('That does not look like a key. Copy it again from Google AI Studio.');return}
@@ -321,6 +322,9 @@ const PWA={evt:null,
   async install(){if(!this.evt)return;this.evt.prompt();try{await this.evt.userChoice}catch(e){}this.evt=null;document.documentElement.classList.remove('can-install');softRender()}
 };
 ACT['pwa-install']=()=>PWA.install();
+ACT['push-toggle']=async el=>{if(Push.on){await Push.off();toast('Phone notifications are off');render();return}
+  toast('Turning on…');const m=await Push.enable();toast(m||'Phone notifications are on');render()};
+ACT['push-test']=async()=>{toast('Sending…');const m=await Push.test();toast(m||'Sent. It should arrive in a few seconds.')};
 ACT['acct-switch']=()=>{Account.mode=Account.mode==='up'?'in':'up';Account.show()};
 ACT['sign-out']=()=>{Cloud.flush();SB.signOut();Cloud.on=false;location.reload()};
 
