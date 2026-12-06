@@ -404,3 +404,9 @@ details.acc-card[open]>summary .caret{transform:rotate(90deg)}
 @media (prefers-reduced-motion:reduce){.wchart__glow,#view.enter .speedo__n,#view.enter .speedo__v,#view.enter .draw{animation:none}}
 .frost__btn .tilt,.frost__btn svg{transform:rotate(-45deg)}
 .nav--bottom{padding-left:14px!important;padding-right:14px!important}
+
+/* iPhone: never slide sideways; inputs (time/date) never wider than the screen */
+html,body{overflow-x:hidden;max-width:100%}
+.main,#view,.wrap{overflow-x:hidden;max-width:100%}
+input,select,textarea,.input{max-width:100%;min-width:0;box-sizing:border-box}
+input[type=time].input,input[type=date].input{-webkit-appearance:none;appearance:none;width:100%;display:block;text-align:left}

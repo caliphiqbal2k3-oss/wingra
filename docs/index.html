@@ -848,6 +848,12 @@ details.acc-card[open]>summary .caret{transform:rotate(90deg)}
 .frost__btn .tilt,.frost__btn svg{transform:rotate(-45deg)}
 .nav--bottom{padding-left:14px!important;padding-right:14px!important}
 
+/* iPhone: never slide sideways; inputs (time/date) never wider than the screen */
+html,body{overflow-x:hidden;max-width:100%}
+.main,#view,.wrap{overflow-x:hidden;max-width:100%}
+input,select,textarea,.input{max-width:100%;min-width:0;box-sizing:border-box}
+input[type=time].input,input[type=date].input{-webkit-appearance:none;appearance:none;width:100%;display:block;text-align:left}
+
 </style>
 </head>
 <body>
@@ -1078,7 +1084,7 @@ const Cloud={doc:null,timer:null,writing:false,dirty:false,
 };
 
 /* ---------- running as the Android app (Capacitor)? ---------- */
-const APPV=(v=>v.indexOf('__')===0?'web':v)('2.0.0');
+const APPV=(v=>v.indexOf('__')===0?'web':v)('2.0.1');
 const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const PLUG={};
 function plugin(n){if(!NATIVE)return null;if(PLUG[n]!==undefined)return PLUG[n];const C=window.Capacitor;let p=null;
@@ -3372,6 +3378,7 @@ function settingsHTML(){
     ${NATIVE?'':'<p class="small muted">Phone notifications are coming in a later update. Until then, the Today screen reminds you after this time.</p>'}${!NATIVE?'':`<button class="switch" role="switch" aria-checked="${!!(S.set.notify&&perm==='granted')}" data-act="set-notify"><span><strong>Alert on this device</strong><br><span class="small muted">${NATIVE?'A phone notification at your reminder time on days you have not recorded yet.':canN?'Works while WINGRA is open in a browser tab.':'This view cannot show alerts. The Today screen still reminds you.'}</span></span><i></i></button>`}
     ${voices.length?`<div class="field"><label for="s-voice">Voice for listening</label><select id="s-voice" class="input" data-change="set-voice"><option value="">A new voice every time</option>${voices.slice(0,24).map(v=>`<option value="${esc(v.name)}"${S.set.voice===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>`:''}
     <button class="btn btn--soft" data-act="voice-test">${ic('speaker-high')}Test the voice</button>
+    <p class="small muted">No sound? Turn off your iPhone’s silent switch, then try again.</p>
     <div class="card stack"><div><h3>Your progress</h3><p class="small muted">Saved in this browser on this device<span class="cloud-only">, and in your Claude account</span>. Videos stay on this device only.</p></div>
       <div class="cluster"><button class="btn btn--soft btn--s" data-act="backup">${ic('copy')}Copy a backup</button><button class="btn btn--soft btn--s" data-act="restore-open">${ic('upload-simple')}Restore a backup</button></div><div id="restore"></div>
       <div id="reset"><button class="btn btn--danger btn--s" data-act="reset-ask">${ic('arrow-counter-clockwise')}Start again from Day 1</button></div></div>
