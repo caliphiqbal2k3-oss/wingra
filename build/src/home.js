@@ -70,6 +70,7 @@ VIEWS.today=()=>{
       <p class="small" style="opacity:.82;margin-top:2px">${esc(VQ[todayQi()].q)}</p></div><button class="roundbtn" data-act="t-vid" aria-label="Record now">${ic('arrow-right')}</button></div>`:''}
     <div class="card card--lime between install-only"><div><h3>Install WINGRA as an app</h3><p class="small">Own icon, full screen, works offline.</p></div><button class="btn btn--s" data-act="pwa-install">${ic('device-mobile')}Install</button></div>
     <div class="card card--lime stack--s stack ios-only"><h3>Add WINGRA to your Home Screen</h3><p class="small">In Safari, tap the Share button, then “Add to Home Screen”. WINGRA then opens full screen like an app.</p></div>
+    ${soonCard()}
     <div class="sect-h"><h2>Today’s plan</h2><span class="small muted">${dfmt(dkey(),{weekday:'long',day:'numeric',month:'long'})}</span></div>
     <div class="plan">${T.map(t=>`<button class="plan__row${t.done?' done':''}" data-act="${t.act}"><span class="plan__ic">${t.done?ic('check'):pi(t.ic)}</span>
       <span class="grow"><span class="row__t">${esc(t.t)}</span><span class="row__s" style="display:block">${esc(t.s)}</span></span><span class="roundbtn roundbtn--s">${ic('arrow-right')}</span></button>`).join('')}</div>

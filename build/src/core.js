@@ -77,7 +77,7 @@ function mergeState(r){
   ['gram','num'].forEach(k=>{const a=S[k],b=r[k]||{};a.cur=Math.max(a.cur||0,b.cur||0);Object.keys(b.best||{}).forEach(i=>{a.best[i]=Math.max(a.best[i]||0,b.best[i]||0)})});
   if((r.updated||0)>(S.updated||0)){
     if(r.set)S.set=Object.assign(S.set,r.set);if(r.profile)S.profile=Object.assign(S.profile,r.profile);
-    if(r.docs)S.docs=r.docs;if(r.name)S.name=r.name;if(r.photo)S.photo=r.photo;if(r.lis)S.lis=r.lis;
+    if(r.docs)S.docs=r.docs;if(r.apps)S.apps=r.apps;if(r.appsX)S.appsX=r.appsX;if(r.req)S.req=r.req;if(r.name)S.name=r.name;if(r.photo)S.photo=r.photo;if(r.lis)S.lis=r.lis;
   }
 }
 
