@@ -227,6 +227,8 @@ VIEWS.video=()=>{
       <div id="recarea"></div>
       <div id="recopen" class="stack"><button class="btn btn--full" data-act="rec-open">${pi('rec')}Open the camera</button>
         <div class="card stack--s stack"><h3>Before you record</h3><ul class="bullets">${L.tips.map(t=>`<li>${esc(t)}</li>`).join('')}<li>Plain wall behind you, light in front of your face, phone upright at eye level.</li><li>Quiet room, no music. Speak towards the phone, about an arm’s length away.</li><li>Keep it under 2 minutes, so the AI coach can watch and hear the whole video.</li></ul></div></div>`;
+  }else if(m==='assess'){
+    body=assessView();
   }else if(m==='list'){
     body=S.vid.length?`<div class="thumbs">${S.vid.slice().reverse().map(vcard).join('')}</div><p class="small muted">Videos are kept on this device, inside this browser. Clearing the browser’s data removes them.</p>`
       :`<div class="card stack center" style="align-items:center;padding:28px 16px">${ic('film-strip')}<h3>No videos yet</h3><p class="muted">Record today’s answer. It will appear here as Day 1.</p><button class="btn" data-act="vid-mode" data-v="today">Go to today’s question</button></div>`;
@@ -243,7 +245,7 @@ VIEWS.video=()=>{
       ${a.fix||b.fix?`<div class="card stack--s stack"><h3>What you planned to fix</h3>${a.fix?`<p><strong class="num">Day ${a.day}:</strong> ${esc(a.fix)}</p>`:''}${b.fix?`<p><strong class="num">Day ${b.day}:</strong> ${esc(b.fix)}</p>`:''}</div>`:''}`}
   }
   return `<div class="wrap">${pageHero('video',`Video interview`,`One new question every day. Record yourself, watch it back, and see yourself improve.`)}
-    ${seg([['today','Today','video-camera'],['list','My videos','film-strip'],['cmp','Compare','arrows-left-right']],m,'vid-mode')}${body}</div>`;
+    ${seg([['today','Today','video-camera'],['list','Videos','film-strip'],['cmp','Compare','arrows-left-right'],['assess','Assess','users-three']],m,'vid-mode')}${body}</div>`;
 };
 AFTER.video=()=>{
   if(U.vid.mode!=='cmp'||S.vid.length<2)return;

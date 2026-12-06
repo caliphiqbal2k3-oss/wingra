@@ -8,6 +8,7 @@ const REQS=[
  {id:'groom',t:'Grooming and uniform look',need:'A tidy, professional look on the assessment day and in uniform.',how:'Men: short tidy hair, clean shave or a very neat beard, suit and polished shoes. Practise the full look once before the day.'},
  {id:'english',t:'Fluent English',need:'All airlines test written and spoken English.',how:'Take the placement test in English. Aim for Advanced in grammar, reading and listening.'},
  {id:'exp',t:'Customer service experience',need:'Emirates and flydubai ask for about 1 year. Air Arabia and Etihad do not require it.',how:'A part-time job in a café, hotel, shop or airport counts. Add your months under “Check yourself”.'},
+ {id:'langs',t:'Extra languages (a plus)',need:'Not required, but airlines value extra languages: Arabic, Urdu and Pashto are useful on Gulf and Pakistan routes.',how:'Practise the cabin phrases in English → Cabin → My languages, and put your languages near the top of your CV.'},
  {id:'docs',t:'Documents ready',need:'Passport (valid 6+ months), Emirates ID, CV, photos, certificates.',how:'Tick each one in “My documents” below.'}];
 function ageOn(dob,when){const b=new Date(dob+'T00:00:00'),n=when||new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
 function untilAge(dob,age){const b=new Date(dob+'T00:00:00'),t=new Date(b.getFullYear()+age,b.getMonth(),b.getDate()),n=new Date();

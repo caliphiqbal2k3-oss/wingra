@@ -83,6 +83,7 @@ function cabinTopic(i){
     <button class="btn btn--soft btn--s" data-act="cab-cmds">${ic('speaker-high')}Hear the commands</button></div>`;
   if(T.id==='basics')body=`<div class="card stack--s stack"><h3>Phonetic alphabet</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">${PHON.map((p,k)=>`<button class="btn btn--soft btn--s" data-act="cab-phon" data-i="${k}" style="justify-content:flex-start"><strong>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[k]}</strong>&nbsp;${esc(p)}</button>`).join('')}</div></div>
     <div class="card stack--s stack"><h3>How it works</h3><ul class="bullets">${T.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  if(T.langs)body=langsBody();
   if(T.groups)body=T.groups.map((G,g)=>`<div class="card stack--s stack"><h3>${esc(G.h)}</h3>${G.items.map((x,k)=>`<div class="stack--s stack" style="padding:8px 0;border-top:${k?'1px solid var(--line)':'0'}">
       <div class="between" style="align-items:flex-start;gap:10px"><strong>${esc(x[0])}</strong>${/^Not “/.test(x[0])?'':`<button class="iconbtn" data-act="cab-phr" data-g="${g}" data-k="${k}" aria-label="Hear it">${ic('speaker-high')}</button>`}</div>
       <p class="small"><strong>Means:</strong> ${esc(x[1])}</p><p class="small muted"><strong>When:</strong> ${esc(x[2])}</p></div>`).join('')}</div>`).join('');
@@ -112,7 +113,7 @@ ACT['eng-cab']=()=>{U.eng.tab='cabin';U.eng.cab=null;render()};
 ACT['cab-open']=el=>{U.eng.cab=+el.dataset.i;render();const t=$('[data-act="cab-back"]');if(t)t.scrollIntoView({block:'start'})};
 ACT['cab-back']=()=>{U.eng.cab=null;Voice.stop();render()};
 ACT['cab-say']=el=>{const a=CABIN[0].items[+el.dataset.i];Voice.stop();Voice.speak([{t:a.text}],{rate:Math.min(S.set.rate||1,1)}).then(ok=>{if(!ok)toast('No sound? Turn off your silent switch.')})};
-ACT['cab-rec']=el=>CabRec.toggle(+el.dataset.i);
+ACT['cab-rec']=el=>CabRec.toggle(el.dataset.i);
 ACT['cab-cmds']=()=>{Voice.stop();Voice.speak(CABIN[1].cmds.map(t=>({t})),{rate:1.05})};
 ACT['cab-phon']=el=>{const k=+el.dataset.i;Voice.stop();Voice.speak([{t:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[k]+'. '+PHON[k]+'.'}])};
 ACT['cab-test']=el=>{const i=+el.dataset.i,T=CABIN[i],r=fresh();Voice.stop();
