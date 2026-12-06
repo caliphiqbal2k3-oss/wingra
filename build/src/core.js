@@ -75,7 +75,7 @@ function mergeState(r){
   ['gram','num'].forEach(k=>{const a=S[k],b=r[k]||{};a.cur=Math.max(a.cur||0,b.cur||0);Object.keys(b.best||{}).forEach(i=>{a.best[i]=Math.max(a.best[i]||0,b.best[i]||0)})});
   if((r.updated||0)>(S.updated||0)){
     if(r.set)S.set=Object.assign(S.set,r.set);if(r.profile)S.profile=Object.assign(S.profile,r.profile);
-    if(r.docs)S.docs=r.docs;if(r.name)S.name=r.name;if(r.lis)S.lis=r.lis;
+    if(r.docs)S.docs=r.docs;if(r.name)S.name=r.name;if(r.photo)S.photo=r.photo;if(r.lis)S.lis=r.lis;
   }
 }
 
@@ -166,28 +166,72 @@ const AI={fn:null,imgs:0,key:'',
     if(c==='cancelled')return '';
     return 'AI could not answer. Try again.'}
 };
-const Cloud={doc:null,timer:null,writing:false,dirty:false,
-  init(){if(!hasClaude())return;
-    Promise.all([window.claude.use('db'),window.claude.use('user')]).then(async r=>{
-      const db=r[0],user=r[1];if(!db||!user)return;
-      const id=await user.id();if(!id)return;
-      this.doc=db.doc('data/users/'+id+'/acc');
-      const snap=await this.doc.get();
-      if(snap&&snap.exists){const d=snap.data()||{};if(typeof d.json==='string'){try{mergeState(JSON.parse(d.json))}catch(e){}}}
-      document.documentElement.classList.add('has-cloud');
-      saveLocal();this.queue();softRender();
-    }).catch(()=>{this.doc=null})},
-  queue(){if(!this.doc)return;this.dirty=true;clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),4000)},
+/* ---------- WINGRA account: Supabase sign-in + progress saved online (plain fetch, no library) ---------- */
+const SB={url:'__SB_URL__',key:'__SB_KEY__',AK:'wingra.auth',
+  get s(){try{return JSON.parse(localStorage.getItem(this.AK)||'null')}catch(e){return null}},
+  set s(v){try{v?localStorage.setItem(this.AK,JSON.stringify(v)):localStorage.removeItem(this.AK)}catch(e){}},
+  get uid(){const x=this.s;return x&&x.user&&x.user.id},
+  get email(){const x=this.s;return x&&x.user&&x.user.email},
+  keep(r){if(!r||!r.access_token)return false;this.s={access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Date.now()+((r.expires_in||3600)-60)*1000,user:{id:r.user.id,email:r.user.email}};return true},
+  async auth(path,body){const r=await fetch(this.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:this.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw {status:r.status,msg:j.msg||j.error_description||j.message||'Sign-in failed'};return j},
+  async signIn(email,password){return this.keep(await this.auth('token?grant_type=password',{email,password}))},
+  async signUp(email,password){const j=await this.auth('signup',{email,password});if(j.access_token)return this.keep(j);return this.signIn(email,password)},
+  async token(){const x=this.s;if(!x)return null;if(Date.now()<x.expires_at)return x.access_token;
+    try{this.keep(await this.auth('token?grant_type=refresh_token',{refresh_token:x.refresh_token}));return this.s.access_token}
+    catch(e){if(e&&(e.status===400||e.status===401))this.s=null;return null}},
+  async req(path,opt){opt=opt||{};const t=await this.token();if(!t)throw {status:401};
+    const h=Object.assign({apikey:this.key,Authorization:'Bearer '+t},opt.headers||{});
+    const r=await fetch(this.url+path,Object.assign({},opt,{headers:h}));if(!r.ok)throw {status:r.status};return r},
+  signOut(){const x=this.s;this.s=null;if(x)fetch(this.url+'/auth/v1/logout',{method:'POST',headers:{apikey:this.key,Authorization:'Bearer '+x.access_token}}).catch(()=>{})}
+};
+const Cloud={timer:null,writing:false,dirty:false,on:false,pulled:false,
+  init(){if(!SB.uid)return;this.on=true;document.documentElement.classList.add('has-cloud');this.pull();
+    window.addEventListener('online',()=>{this.pull()});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.pull()})},
+  async pull(){if(!this.on||!navigator.onLine)return;
+    try{const r=await SB.req('/rest/v1/progress?select=data&user_id=eq.'+SB.uid);const rows=await r.json();
+      if(rows&&rows[0]&&rows[0].data){mergeState(rows[0].data);saveLocal();softRender()}
+      this.pulled=true;this.dirty=true;this.flush()}catch(e){if(e&&e.status===401)Account.lost()}},
+  queue(){if(!this.on)return;this.dirty=true;clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),2500)},
   async flush(){
-    if(!this.doc||this.writing||!this.dirty)return;this.writing=true;this.dirty=false;
-    try{
-      let json=JSON.stringify(S);
-      if(json.length>200000){const c=JSON.parse(json);c.vid.forEach((v,i)=>{if(i<c.vid.length-10)delete v.thumb});json=JSON.stringify(c);
-        if(json.length>230000){c.vid.forEach(v=>{delete v.thumb});c.att=c.att.slice(-450);json=JSON.stringify(c)}}
-      await this.doc.set({json,updated:S.updated});
-    }catch(e){const c=e&&e.code;if(c&&c!=='unavailable'&&c!=='resource_exhausted'){this.doc=null;document.documentElement.classList.remove('has-cloud')}else this.dirty=true}
-    this.writing=false;if(this.dirty&&this.doc)this.queue();
-  }
+    if(!this.on||!this.pulled||this.writing||!this.dirty||!navigator.onLine)return;this.writing=true;this.dirty=false;
+    try{const c=JSON.parse(JSON.stringify(S));delete c.lastNotif;
+      await SB.req('/rest/v1/progress',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:SB.uid,data:c,updated_at:new Date().toISOString()})});
+      this.photos();
+    }catch(e){this.dirty=true;if(e&&e.status===401)Account.lost()}
+    this.writing=false;if(this.dirty)this.queue();
+  },
+  /* writing photos: uploaded once to the private "writing" folder; downloaded on another device when opened */
+  async photos(){for(const v of (S.wri||[])){if(v.up||!v.pages)continue;let ok=true;
+      for(let i=0;i<v.pages;i++){const b=await VDB.get(v.id+'_'+i);if(!b||typeof b!=='object'){ok=false;break}
+        try{await SB.req('/storage/v1/object/writing/'+SB.uid+'/'+v.id+'_'+i+'.jpg',{method:'POST',headers:{'Content-Type':b.type||'image/jpeg','x-upsert':'true'},body:b})}catch(e){ok=false;break}}
+      if(ok){v.up=true;saveLocal();this.dirty=true}}},
+  async photo(id){if(!this.on)return null;try{const r=await SB.req('/storage/v1/object/authenticated/writing/'+SB.uid+'/'+id+'.jpg');const b=await r.blob();VDB.put(id,b);return b}catch(e){return null}},
+  async drop(id,n){if(!this.on)return;const names=[];for(let i=0;i<n;i++)names.push(SB.uid+'/'+id+'_'+i+'.jpg');
+    try{await SB.req('/storage/v1/object/writing',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:names})})}catch(e){}}
+};
+/* ---------- sign-in screen ---------- */
+const Account={mode:'in',
+  need(){return !SB.uid},
+  show(){let w=$('#acct');if(!w){w=document.createElement('div');w.id='acct';w.className='acct';document.body.appendChild(w)}
+    const up=this.mode==='up';
+    w.innerHTML=`<form class="acct__card stack" id="acct-form" autocomplete="on">
+      <img class="acct__logo" src="${LOGO}" alt=""><div class="stack--s stack"><h1 class="display" style="font-size:2rem">WINGRA</h1><p class="muted">Earn your wings</p></div>
+      <div class="field"><label for="a-email">Email</label><input class="input" id="a-email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="a-pw">Password</label><input class="input" id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" required>${up?'<span class="small muted">At least 8 characters.</span>':''}</div>
+      <button class="btn btn--full" type="submit" id="a-go">${up?'Create my account':'Sign in'}</button>
+      <p class="small muted" id="a-msg" role="status"></p>
+      <button class="btn btn--soft btn--s" type="button" data-act="acct-switch">${up?'I already have an account':'First time? Create an account'}</button>
+      <p class="small muted">Your progress is saved to your account so it is safe and also works on your laptop. Videos stay on this device.</p></form>`;
+    $('#acct-form').onsubmit=e=>{e.preventDefault();this.go()};},
+  async go(){const em=$('#a-email').value.trim(),pw=$('#a-pw').value,btn=$('#a-go'),msg=$('#a-msg');
+    if(!navigator.onLine){msg.textContent='You are offline. Connect to the internet to sign in.';return}
+    btn.disabled=true;btn.textContent=this.mode==='up'?'Creating…':'Signing in…';
+    try{await(this.mode==='up'?SB.signUp(em,pw):SB.signIn(em,pw));const w=$('#acct');if(w)w.remove();Cloud.init();toast('Signed in as '+em)}
+    catch(e){msg.textContent=(e&&e.status===400)?(this.mode==='up'?(e.msg||'Could not create the account.'):'Wrong email or password.'):(e&&e.status===422)?(e.msg||'Sign-ups are closed.'):'Could not reach the server. Try again.';
+      btn.disabled=false;btn.textContent=this.mode==='up'?'Create my account':'Sign in'}},
+  lost(){Cloud.on=false;document.documentElement.classList.remove('has-cloud');if(!SB.uid){this.mode='in';this.show()}}
 };
 
 /* ---------- running as the Android app (Capacitor)? ---------- */

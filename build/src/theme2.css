@@ -410,3 +410,8 @@ html,body{overflow-x:hidden;max-width:100%}
 .main,#view,.wrap{overflow-x:hidden;max-width:100%}
 input,select,textarea,.input{max-width:100%;min-width:0;box-sizing:border-box}
 input[type=time].input,input[type=date].input{-webkit-appearance:none;appearance:none;width:100%;display:block;text-align:left}
+/* sign-in screen */
+.acct{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));background:var(--bg,#E9F2EB);overflow-y:auto}
+.acct__card{width:100%;max-width:400px;text-align:center}
+.acct__card .field{text-align:left}
+.acct__logo{width:88px;height:88px;border-radius:22px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.15)}

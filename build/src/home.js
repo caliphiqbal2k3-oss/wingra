@@ -240,8 +240,9 @@ function settingsHTML(){
     ${voices.length?`<div class="field"><label for="s-voice">Voice for listening</label><select id="s-voice" class="input" data-change="set-voice"><option value="">A new voice every time</option>${voices.slice(0,24).map(v=>`<option value="${esc(v.name)}"${S.set.voice===v.name?' selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>`:''}
     <button class="btn btn--soft" data-act="voice-test">${ic('speaker-high')}Test the voice</button>
     <p class="small muted">No sound? Turn off your iPhone’s silent switch, then try again.</p>
-    <div class="card stack"><div><h3>Your progress</h3><p class="small muted">Saved in this browser on this device<span class="cloud-only">, and in your Claude account</span>. Videos stay on this device only.</p></div>
+    <div class="card stack"><div><h3>Your progress</h3><p class="small muted">Saved on this device<span class="cloud-only"> and in your WINGRA account (${esc(SB.email||'')})</span>. Videos stay on this device only.</p></div>
       <div class="cluster"><button class="btn btn--soft btn--s" data-act="backup">${ic('copy')}Copy a backup</button><button class="btn btn--soft btn--s" data-act="restore-open">${ic('upload-simple')}Restore a backup</button></div><div id="restore"></div>
+      <button class="btn btn--soft btn--s cloud-only" data-act="sign-out">${ic('arrow-square-out')}Sign out</button>
       <div id="reset"><button class="btn btn--danger btn--s" data-act="reset-ask">${ic('arrow-counter-clockwise')}Start again from Day 1</button></div></div>
     <div class="card stack--s stack"><div class="between"><h3>App version</h3><span class="chip chip--soft num">${APPV}</span></div>
       <p class="small muted">Loads the newest version. Your progress, videos and key stay.</p>
@@ -319,12 +320,15 @@ const PWA={evt:null,
   async install(){if(!this.evt)return;this.evt.prompt();try{await this.evt.userChoice}catch(e){}this.evt=null;document.documentElement.classList.remove('can-install');softRender()}
 };
 ACT['pwa-install']=()=>PWA.install();
+ACT['acct-switch']=()=>{Account.mode=Account.mode==='up'?'in':'up';Account.show()};
+ACT['sign-out']=()=>{Cloud.flush();SB.signOut();Cloud.on=false;location.reload()};
+
 ACT['app-update']=async()=>{toast('Checking for the newest version…');
   try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(e){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
   setTimeout(()=>location.reload(),600)};
 function init(){
-  applyTheme();Voice.init();AI.init();Cloud.init();Notif.init();PWA.init();Back.init();
+  applyTheme();Voice.init();AI.init();if(Account.need())Account.show();else Cloud.init();Notif.init();PWA.init();Back.init();
   const r=(location.hash||'').replace('#','');U.route=VIEWS[r]?r:'today';
   render();Welcome.show();checkReminder();setInterval(checkReminder,60000);
   let last=dkey();setInterval(()=>{if(dkey()!==last){last=dkey();softRender()}},30000);

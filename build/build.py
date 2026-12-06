@@ -43,6 +43,9 @@ assert '</script>' not in js
 os.makedirs(os.path.join(HERE,'out'),exist_ok=True)
 VER=open(os.path.join(HERE,'..','VERSION')).read().strip()
 html=html.replace('__ACC_VERSION__',VER)
+import json as _j
+CFG=_j.load(open(os.path.join(HERE,'..','config.json')))
+html=html.replace('__SB_URL__',CFG['supabase_url']).replace('__SB_KEY__',CFG['supabase_key'])
 open(os.path.join(HERE,'out','index.html'),'w',encoding='utf-8').write(html)
 SITE=os.path.join(HERE,'..','docs');os.makedirs(SITE,exist_ok=True)
 open(os.path.join(SITE,'index.html'),'w',encoding='utf-8').write(html)

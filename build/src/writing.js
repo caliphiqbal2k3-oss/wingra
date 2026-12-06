@@ -192,9 +192,9 @@ ACT['wri-view']=async el=>{
   sheet(`${sheetHead('Day '+v.day+' · '+dfmt(v.d,{day:'numeric',month:'long'}))}<p style="font-weight:600">${esc(v.q)}</p><div id="wpages" class="stack--s stack"></div>
     ${v.ai?`<div class="stack">${wriCard(v.ai,{lvl:v.lvl,q:v.q})}</div>`:''}
     <div id="wdel"><button class="btn btn--danger btn--full" data-act="wri-del-ask" data-id="${v.id}">${ic('trash')}Delete this writing</button></div>`);
-  const box=$('#wpages');for(let i=0;i<(v.pages||0);i++){const b=await VDB.get(v.id+'_'+i);if(b&&typeof b==='object'&&box){const u=URL.createObjectURL(b);U.vid.urls=(U.vid.urls||[]).concat(u);box.insertAdjacentHTML('beforeend',`<img src="${u}" alt="Page ${i+1}" style="width:100%;border-radius:16px">`)}}
+  const box=$('#wpages');for(let i=0;i<(v.pages||0);i++){let b=await VDB.get(v.id+'_'+i);if(!b||typeof b!=='object')b=await Cloud.photo(v.id+'_'+i);if(b&&typeof b==='object'&&box){const u=URL.createObjectURL(b);U.vid.urls=(U.vid.urls||[]).concat(u);box.insertAdjacentHTML('beforeend',`<img src="${u}" alt="Page ${i+1}" style="width:100%;border-radius:16px">`)}}
 };
 ACT['wri-del-ask']=el=>{$('#wdel').innerHTML=`<div class="card stack"><p><strong>Delete this writing and its marks?</strong> This cannot be undone.</p><div class="cluster"><button class="btn btn--danger btn--s" data-act="wri-del" data-id="${el.dataset.id}">Delete</button><button class="btn btn--soft btn--s" data-act="sheet-close">Keep it</button></div></div>`};
 ACT['wri-del']=el=>{const id=el.dataset.id,v=(S.wri||[]).find(x=>x.id===id);S.wri=(S.wri||[]).filter(x=>x.id!==id);S.del=(S.del||[]).concat(id).slice(-200);S.att=S.att.filter(a=>!(a.s==='writing'&&a.m&&a.m.id===id));
-  for(let i=0;i<((v&&v.pages)||0);i++)VDB.del(id+'_'+i);save();closeSheet();render();toast('Writing deleted')};
+  for(let i=0;i<((v&&v.pages)||0);i++)VDB.del(id+'_'+i);if(v&&v.up)Cloud.drop(id,v.pages);save();closeSheet();render();toast('Writing deleted')};
 LEAVE.writing=()=>{U.wri.qi=null};
