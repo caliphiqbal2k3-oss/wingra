@@ -262,8 +262,8 @@ INP['set-name']=el=>{S.name=el.value.trim().slice(0,30);save()};
 ACT['set-theme']=el=>{S.set.theme=el.dataset.v;save();applyTheme();ACT.settings()};
 INP['set-rem']=el=>{if(/^\d\d:\d\d$/.test(el.value)){S.set.remind=el.value;S.lastNotif='';save();checkReminder();Notif.sync();if(S.set.push)Push.prefs()}};
 INP['set-voice']=el=>{S.set.voice=el.value;save()};
-ACT['key-save']=async()=>{const v=($('#s-key').value||'').trim();if(!v){toast('Paste your key first.');return}
-  if(!/^[A-Za-z0-9_\-]{20,}$/.test(v)){toast('That does not look like a key. Copy it again from Google AI Studio.');return}
+ACT['key-save']=async()=>{const v=($('#s-key').value||'').replace(/[\s\u200B-\u200D\uFEFF"'`]/g,'');if(!v){toast('Paste your key first.');return}
+  if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){toast('That does not look like a key. Copy it again from Google AI Studio.');return}
   AI.setKey(v);AIVoice.off=false;$('#s-key').value='';ACT.settings();ACT['key-test']()};
 ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;o.innerHTML=`<p class="small">${ic('spinner-gap','spin')} Checking your key…</p>`;
   try{await AI.test();o.innerHTML=`<div class="note note--good">${ic('seal-check')}<span>Your key works. AI marking is on.</span></div>`}
