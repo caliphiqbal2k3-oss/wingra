@@ -265,9 +265,9 @@ INP['set-voice']=el=>{S.set.voice=el.value;save()};
 ACT['key-save']=async()=>{const v=($('#s-key').value||'').replace(/[\s\u200B-\u200D\uFEFF"'`]/g,'');if(!v){toast('Paste your key first.');return}
   if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){toast('That does not look like a key. Copy it again from Google AI Studio.');return}
   AI.setKey(v);AIVoice.off=false;$('#s-key').value='';ACT.settings();ACT['key-test']()};
-ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;o.innerHTML=`<p class="small">${ic('spinner-gap','spin')} Checking your key…</p>`;
-  try{await AI.test();o.innerHTML=`<div class="note note--good">${ic('seal-check')}<span>Your key works. AI marking is on.</span></div>`}
-  catch(e){o.innerHTML=`<div class="note note--bad">${ic('warning')}<span>${esc(AI.msg(e))}</span></div>`}};
+ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;toast('Checking your key…');o.innerHTML=`<p class="small">${ic('spinner-gap','spin')} Checking your key…</p>`;o.scrollIntoView({block:'center',behavior:'smooth'});
+  try{await AI.test();o.innerHTML=`<div class="note note--good">${ic('seal-check')}<span>Your key works. AI marking is on.</span></div>`;toast('Your key works. AI marking is on.')}
+  catch(e){o.innerHTML=`<div class="note note--bad">${ic('warning')}<span>${esc(AI.msg(e))}</span></div>`;toast(AI.msg(e))}o.scrollIntoView({block:'center',behavior:'smooth'})};
 ACT['key-del']=()=>{AI.setKey('');ACT.settings();toast('Key removed')};
 ACT['set-aivoice']=el=>{S.set.aivoice=S.set.aivoice===false;save();el.setAttribute('aria-checked',String(S.set.aivoice!==false))};
 ACT['voice-test']=()=>{Voice.next();Voice.speak([{t:'Ladies and gentlemen, welcome on board. This is your cabin crew speaking.'}]).then(ok=>{if(!ok)toast(Voice.can?'':'This browser cannot play a voice here. Open WINGRA in Chrome or Safari.')})};

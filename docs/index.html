@@ -1057,8 +1057,9 @@ const AI={fn:null,imgs:0,key:'',
   async gemini(body,models){
     const saved=lsGet(GMOD),list=models||[saved].concat(GMODELS).filter((m,i,a)=>m&&a.indexOf(m)===i);let last={code:'upstream_error'};
     for(const m of list){
-      let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.key},body:JSON.stringify(body)})}
-      catch(e){throw {code:'offline'}}
+      let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),this.wait||90000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.key},body:JSON.stringify(body),signal:ac.signal})}
+      catch(e){clearTimeout(tm);if(ac.signal.aborted){last={code:'timeout'};continue}throw {code:'offline'}}
+      clearTimeout(tm);
       let j=null;try{j=await r.json()}catch(e){}
       const msg=(j&&j.error&&j.error.message)||'';
       if(r.ok){const c=j&&j.candidates&&j.candidates[0];
@@ -1074,10 +1075,11 @@ const AI={fn:null,imgs:0,key:'',
     }
     throw last;
   },
-  async test(){const d=await this.json('Reply with only this JSON: {"ok":true}',{temp:0});return !!(d&&d.ok)},
+  async test(){this.wait=20000;try{const d=await this.json('Reply with only this JSON: {"ok":true}',{temp:0});return !!(d&&d.ok)}finally{this.wait=0}},
   off(){this.fn=null;this.mark()},
   msg(e){const c=e&&e.code;
     if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].indexOf(c)>=0){this.off();return 'AI is switched off for this page. The built-in practice still works.'}
+    if(c==='timeout')return 'Google took too long to answer. Check your internet and try again.';
     if(c==='no_key')return 'Add your free AI key in Settings to use AI marking.';
     if(c==='bad_key')return 'Google did not accept your AI key. Check it in Settings, or make a new one.';
     if(c==='offline')return 'No internet connection. Connect and try again.';
@@ -1184,7 +1186,7 @@ const Account={mode:'in',
 };
 
 /* ---------- running as the Android app (Capacitor)? ---------- */
-const APPV=(v=>v.indexOf('__')===0?'web':v)('2.8.1');
+const APPV=(v=>v.indexOf('__')===0?'web':v)('2.8.2');
 const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
 const PLUG={};
 function plugin(n){if(!NATIVE)return null;if(PLUG[n]!==undefined)return PLUG[n];const C=window.Capacitor;let p=null;
@@ -4220,9 +4222,9 @@ INP['set-voice']=el=>{S.set.voice=el.value;save()};
 ACT['key-save']=async()=>{const v=($('#s-key').value||'').replace(/[\s\u200B-\u200D\uFEFF"'`]/g,'');if(!v){toast('Paste your key first.');return}
   if(!/^[A-Za-z0-9_\-.]{20,}$/.test(v)){toast('That does not look like a key. Copy it again from Google AI Studio.');return}
   AI.setKey(v);AIVoice.off=false;$('#s-key').value='';ACT.settings();ACT['key-test']()};
-ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;o.innerHTML=`<p class="small">${ic('spinner-gap','spin')} Checking your key…</p>`;
-  try{await AI.test();o.innerHTML=`<div class="note note--good">${ic('seal-check')}<span>Your key works. AI marking is on.</span></div>`}
-  catch(e){o.innerHTML=`<div class="note note--bad">${ic('warning')}<span>${esc(AI.msg(e))}</span></div>`}};
+ACT['key-test']=async()=>{const o=$('#key-out');if(!o)return;toast('Checking your key…');o.innerHTML=`<p class="small">${ic('spinner-gap','spin')} Checking your key…</p>`;o.scrollIntoView({block:'center',behavior:'smooth'});
+  try{await AI.test();o.innerHTML=`<div class="note note--good">${ic('seal-check')}<span>Your key works. AI marking is on.</span></div>`;toast('Your key works. AI marking is on.')}
+  catch(e){o.innerHTML=`<div class="note note--bad">${ic('warning')}<span>${esc(AI.msg(e))}</span></div>`;toast(AI.msg(e))}o.scrollIntoView({block:'center',behavior:'smooth'})};
 ACT['key-del']=()=>{AI.setKey('');ACT.settings();toast('Key removed')};
 ACT['set-aivoice']=el=>{S.set.aivoice=S.set.aivoice===false;save();el.setAttribute('aria-checked',String(S.set.aivoice!==false))};
 ACT['voice-test']=()=>{Voice.next();Voice.speak([{t:'Ladies and gentlemen, welcome on board. This is your cabin crew speaking.'}]).then(ok=>{if(!ok)toast(Voice.can?'':'This browser cannot play a voice here. Open WINGRA in Chrome or Safari.')})};

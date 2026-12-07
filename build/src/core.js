@@ -135,8 +135,9 @@ const AI={fn:null,imgs:0,key:'',
   async gemini(body,models){
     const saved=lsGet(GMOD),list=models||[saved].concat(GMODELS).filter((m,i,a)=>m&&a.indexOf(m)===i);let last={code:'upstream_error'};
     for(const m of list){
-      let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.key},body:JSON.stringify(body)})}
-      catch(e){throw {code:'offline'}}
+      let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),this.wait||90000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':this.key},body:JSON.stringify(body),signal:ac.signal})}
+      catch(e){clearTimeout(tm);if(ac.signal.aborted){last={code:'timeout'};continue}throw {code:'offline'}}
+      clearTimeout(tm);
       let j=null;try{j=await r.json()}catch(e){}
       const msg=(j&&j.error&&j.error.message)||'';
       if(r.ok){const c=j&&j.candidates&&j.candidates[0];
@@ -152,10 +153,11 @@ const AI={fn:null,imgs:0,key:'',
     }
     throw last;
   },
-  async test(){const d=await this.json('Reply with only this JSON: {"ok":true}',{temp:0});return !!(d&&d.ok)},
+  async test(){this.wait=20000;try{const d=await this.json('Reply with only this JSON: {"ok":true}',{temp:0});return !!(d&&d.ok)}finally{this.wait=0}},
   off(){this.fn=null;this.mark()},
   msg(e){const c=e&&e.code;
     if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].indexOf(c)>=0){this.off();return 'AI is switched off for this page. The built-in practice still works.'}
+    if(c==='timeout')return 'Google took too long to answer. Check your internet and try again.';
     if(c==='no_key')return 'Add your free AI key in Settings to use AI marking.';
     if(c==='bad_key')return 'Google did not accept your AI key. Check it in Settings, or make a new one.';
     if(c==='offline')return 'No internet connection. Connect and try again.';
